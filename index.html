@@ -18,8 +18,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ---------- base ----------
-   Le fond va de la surface éclairée (haut de page) vers les profondeurs. Les cartes sont des voiles translucides posés dessus. */
-:root{color-scheme:dark;--deep:#061218;--card:rgba(150,220,235,.075);--card2:rgba(150,220,235,.15);--solid:#0f2932;--field:rgba(2,10,14,.5);--ink:#eef6f8;--mute:#9ab4be;--line:rgba(150,220,235,.13);--grid:#1d3a45;--acc:#2ec4d6;--on:#04161b;--done:#7e99a4;--warn:#f0b54a;--bad:#f5857a;
+   Le fond va de la surface éclairée (haut de page) vers les profondeurs.
+   Règle : ce qu'on saisit est dans un panneau sombre (--well), ce qui est calculé est posé directement sur l'eau.
+   Le turquoise ne sert qu'aux actions, à la sélection et aux courbes ; les valeurs sont en blanc.
+   Deux rayons seulement : --r pour les panneaux, --r2 pour les commandes. */
+:root{color-scheme:dark;--deep:#061218;--well:rgba(2,13,18,.4);--fill:rgba(150,220,235,.1);--fill2:rgba(150,220,235,.18);--solid:#0e3440;--ink:#eef6f8;--soft:#cbdde3;--mute:#a9c1ca;--line:rgba(150,220,235,.22);--grid:rgba(150,220,235,.13);--acc:#2ec4d6;--on:#04161b;--done:#8fa9b3;--warn:#f0b54a;--bad:#f79a90;
+--r:20px;--r2:12px;--w:660px;
 --bh:44px;--top:env(safe-area-inset-top,0px);--l:max(18px,env(safe-area-inset-left,0px));--rr:max(18px,env(safe-area-inset-right,0px));--cond:'Barlow Condensed','Arial Narrow',Barlow,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -28,15 +32,15 @@ button,select,summary,label.ck,.sw{cursor:pointer}
 button{font-family:inherit;touch-action:manipulation}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-.wrap{max-width:660px;margin:0 auto}
+.wrap{max-width:var(--w);margin:0 auto}
 main{position:relative;z-index:1;padding:0 var(--rr) calc(env(safe-area-inset-bottom) + 36px) var(--l)}
-main section[id^=v-]{padding-top:14px}
+main section[id^=v-]{padding-top:10px}
 /* barre du haut : fixe, fine ; elle prend un fond quand la page défile */
 .bar{position:sticky;top:0;z-index:20;padding:var(--top) var(--rr) 0 var(--l)}
 .bar::before,#hd-check::before{content:"";position:absolute;inset:0;background:#0a2c38;opacity:0;transition:opacity .18s}
 .sc .bar::before,.sc #hd-check::before{opacity:1}
 .sc:not(.home,.pg-ck) .bar,.sc.pg-ck #hd-check{box-shadow:0 1px 0 var(--line)}
-.bar-in{position:relative;display:flex;align-items:center;height:var(--bh)}
+.bar-in{position:relative;display:flex;align-items:center;height:var(--bh);max-width:var(--w);margin:0 auto}
 .home .bar-in{height:0;overflow:hidden}
 .back{display:flex;align-items:center;gap:3px;min-height:44px;margin-left:-8px;padding:0 10px 0 4px;border:0;background:none;color:var(--acc);font:600 17px Barlow,sans-serif}
 .back svg{width:20px;height:20px}
@@ -44,11 +48,12 @@ main section[id^=v-]{padding-top:14px}
 .sc #btitle{opacity:1;transform:none}
 .nav{display:none}
 /* titre de page */
-.hero{position:relative;overflow-x:clip;padding:2px var(--rr) 14px var(--l)}
+.hero{position:relative;overflow-x:clip;padding:0 var(--rr) 12px var(--l)}
 .hero .wrap{position:relative}
 h1{font:700 42px/1 var(--cond);margin:0;text-wrap:balance}
-#kick{margin:6px 0 0;color:#b9d3db;font-size:16px}
-.rays{position:absolute;left:0;right:0;top:calc(-1*var(--top) - var(--bh));width:100%;height:420px;pointer-events:none;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
+#kick{margin:5px 0 0;color:var(--soft);font-size:16px}
+.rays{display:none;position:absolute;left:0;right:0;top:calc(-1*var(--top) - var(--bh));width:100%;height:420px;pointer-events:none;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
+.home .rays{display:block}
 .shark{position:absolute;overflow:visible;pointer-events:none;width:min(48vw,230px);height:auto;right:-6px;top:-40px;color:#7fdbe8;opacity:.32;transform:rotate(-6deg)}
 .shark .o{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
 .shark .f{fill:currentColor;fill-opacity:.06}
@@ -68,265 +73,310 @@ h1{font:700 42px/1 var(--cond);margin:0;text-wrap:balance}
 .home .swim{animation:swim 9s ease-in-out infinite alternate;transform-origin:center}
 @keyframes swim{from{transform:translate(5px,-2px) rotate(-1.2deg)}to{transform:translate(-9px,3px) rotate(1.4deg)}}
 /* ---------- éléments communs ---------- */
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--field)}
-.seg button{min-height:42px;padding:0 4px;border:0;border-radius:11px;background:none;color:#c4dae1;font:600 16px Barlow,sans-serif;white-space:nowrap;transition:background .15s}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;border-radius:calc(var(--r2) + 4px);background:var(--well)}
+.seg button{min-height:42px;padding:0 4px;border:0;border-radius:var(--r2);background:none;color:var(--soft);font:600 16px Barlow,sans-serif;white-space:nowrap;transition:background .15s}
 .seg button[aria-pressed=true]{background:var(--acc);color:var(--on)}
-h2{font:700 23px/1.15 var(--cond);color:var(--ink);margin:32px 2px 12px;display:flex;align-items:baseline;gap:8px}
+h2{font:700 25px/1.15 var(--cond);color:var(--ink);margin:36px 0 10px;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px}
 h2 small{font:500 15px Barlow,sans-serif;color:var(--mute)}
-ul{list-style:none;margin:0;padding:0;background:var(--card);border-radius:18px;overflow:hidden}
-li+li{border-top:1px solid var(--line)}
-.btn{min-height:50px;padding:0 18px;border-radius:14px;border:0;background:var(--card2);color:var(--ink);font:600 17px Barlow,sans-serif;transition:background .15s}
+.sub{margin:-6px 0 12px;color:var(--soft);font-size:16px;text-wrap:pretty}
+ul{list-style:none;margin:0;padding:0}
+.btn{min-height:50px;padding:0 18px;border-radius:var(--r2);border:0;background:var(--fill2);color:var(--ink);font:600 17px Barlow,sans-serif;transition:background .15s}
 .btn:disabled{opacity:.4;cursor:default}
 .btn.go{background:#c9443a;color:#fff}
 .btn.ok{width:100%;margin-top:14px;background:var(--acc);color:var(--on)}
 .btn.quiet{background:none;color:var(--bad)}
 .foot{display:grid;gap:10px;margin-top:30px}
-.note,.hint{color:var(--mute);font-size:14px;text-wrap:pretty}
-.note{margin:22px 2px 0}.hint{margin:9px 0 0}
+.note,.hint{color:var(--mute);font-size:15px;text-wrap:pretty}
+.note{margin:26px 0 0}.hint{margin:9px 0 0}
 .hint a,.note a{color:var(--acc)}
-.ver{margin:44px 0 0;text-align:center;color:var(--mute);font-size:13px}
+.ver{margin:44px 0 0;text-align:center;color:var(--mute);font-size:14px}
 .empty{color:var(--mute);text-align:center;margin:30px 10px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:30;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);padding:8px 8px 8px 16px;border-radius:14px;background:#e8f7fa;color:var(--on);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:15px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);z-index:30;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);padding:8px 8px 8px 16px;border-radius:var(--r);background:#e8f7fa;color:var(--on);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:16px}
 .toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.toast button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:10px;background:var(--on);color:#e8f7fa;font:700 15px Barlow,sans-serif}
+.toast button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:var(--r2);background:var(--on);color:#e8f7fa;font:600 16px Barlow,sans-serif}
 .lask,#ask{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lask{margin-top:12px}
 #ask{display:none}#ask.on{display:grid}
-.lask p,#ask p{grid-column:1/-1;margin:0;text-align:center;color:var(--mute)}
-/* ---------- accueil ---------- */
+.lask p,#ask p{grid-column:1/-1;margin:0;text-align:center;color:var(--soft)}
+/* ---------- accueil ----------
+   Chaque tuile montre où tu en es dans l'outil, pas une icône. */
 #v-home{padding-top:0!important}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.tile{position:relative;display:flex;flex-direction:column;min-height:146px;padding:16px;border-radius:22px;background:var(--card);color:var(--ink);text-decoration:none;overflow:hidden;transition:background .15s}
-.tile:active{background:var(--card2)}
-.tile .ic{width:34px;height:34px;margin-bottom:14px;color:var(--acc)}
-.tile b{display:block;margin-top:auto;font:700 23px/1.05 var(--cond)}
-.tile .ds{display:block;color:var(--mute);font-size:14px;line-height:1.35;margin-top:5px;overflow:hidden;text-overflow:ellipsis}
-.t-plan,.t-check{grid-column:1/-1}
-.t-plan{min-height:190px;background:linear-gradient(160deg,rgba(46,196,214,.26),rgba(46,196,214,.07) 70%)}
-.t-plan b{margin:0;font-size:30px}
-.t-plan .mini{display:flex;align-items:flex-end;gap:16px;margin:auto -16px -16px 0}
-#hm-plan{flex:1;height:92px;margin-left:-16px}
-#hm-plan svg{display:block}
-.t-plan .sm{flex:none;padding:0 16px 14px 0;text-align:right;font:700 24px/1.1 var(--cond)}
-.t-plan .sm i{display:block;font:500 14px/1.3 Barlow,sans-serif;color:var(--mute);margin-bottom:2px}
-.t-check{min-height:0;flex-direction:row;align-items:center;gap:14px}
-.t-check .ic{margin:0;flex:none}.t-check>div{flex:1}.t-check b{margin:0}
-.pb{height:6px;border-radius:3px;background:rgba(150,220,235,.16);overflow:hidden}
-.pb i{display:block;height:100%;width:0;border-radius:3px;background:var(--acc);transition:width .25s}
+.tile{position:relative;display:flex;flex-direction:column;min-height:138px;padding:15px 16px 14px;border-radius:var(--r);background:var(--fill);color:var(--ink);text-decoration:none;overflow:hidden;transition:background .15s}
+.tile:active{background:var(--fill2)}
+.tile>b{font:600 16px/1.25 Barlow,sans-serif;color:var(--soft)}
+.tile .val{display:block;margin-top:auto;padding-top:10px;font:700 34px/1.05 var(--cond);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .val i{font-style:normal;font-size:20px;color:var(--soft);margin-left:3px}
+.tile .val.tx{font-size:27px}
+.tile .ds{display:block;color:var(--mute);font-size:15px;line-height:1.35;margin-top:3px;overflow:hidden;text-overflow:ellipsis}
+.t-plan,.t-log{grid-column:1/-1}
+.t-plan{min-height:236px;padding-top:17px;background:rgba(46,196,214,.17)}
+.t-plan:active{background:rgba(46,196,214,.26)}
+.t-plan>b{font:700 31px/1 var(--cond);color:var(--ink)}
+.t-plan .ds{margin-top:6px;font-size:16px;color:var(--soft)}
+#hm-plan{height:112px;margin:auto -16px -14px}
+#hm-plan svg,#hm-dive svg{display:block}
+.t-plan .kpis{position:relative;z-index:1;margin-top:12px}
+.t-plan .kpi b{font-size:28px}
+.t-log{min-height:124px;padding-right:46%}
+#hm-dive{position:absolute;right:16px;top:18px;bottom:16px;width:calc(46% - 28px)}
 .t-check .pb{margin-top:10px}
+.pb{height:6px;border-radius:3px;background:var(--fill2);overflow:hidden}
+.pb i{display:block;height:100%;width:0;border-radius:3px;background:var(--acc);transition:width .25s}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* ---------- check lists ---------- */
 #hd-check{position:sticky;top:calc(var(--top) + var(--bh));z-index:15;padding:2px var(--rr) 12px var(--l)}
 #hd-check .wrap{position:relative}
 #hd-dalton{position:relative;z-index:1;padding:0 var(--rr) 0 var(--l)}
-.lists{display:flex;gap:6px;overflow-x:auto;margin:0 calc(-1*var(--rr)) 12px calc(-1*var(--l));padding:3px var(--rr) 3px var(--l);scrollbar-width:none}
+.lists{display:flex;gap:8px;overflow-x:auto;margin:0 calc(-1*var(--rr)) 12px calc(-1*var(--l));padding:3px var(--rr) 3px var(--l);scrollbar-width:none}
 .lists::-webkit-scrollbar{display:none}
-.lists button{flex:none;min-height:42px;padding:0 18px;border:0;border-radius:999px;background:var(--card2);color:var(--ink);font:600 16px Barlow,sans-serif;max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lists button{flex:none;min-height:44px;padding:0 18px;border:0;border-radius:var(--r2);background:var(--fill2);color:var(--ink);font:600 16px Barlow,sans-serif;max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lists button[aria-selected=true]{background:var(--acc);color:var(--on)}
-.lists button.add{width:42px;padding:0;font:500 24px/1 Barlow,sans-serif;color:var(--acc)}
+.lists button.add{width:44px;padding:0;font:500 24px/1 Barlow,sans-serif}
 .prog{display:flex;align-items:center;gap:12px}.prog .pb{flex:1}
-#count{flex:none;margin:0;color:#cfe2e8;font-size:15px;font-variant-numeric:tabular-nums}
+#count{flex:none;margin:0;color:var(--soft);font-size:16px;font-variant-numeric:tabular-nums}
 #v-checklist{padding-top:0!important}
-#list h2{margin-top:24px}
-#list section:first-child h2{margin-top:12px}
-.gc{margin-left:auto;font:600 15px Barlow,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
-.gc.on{color:var(--acc)}
-label.ck{display:flex;align-items:center;gap:14px;min-height:54px;padding:8px 16px;user-select:none;-webkit-user-select:none;transition:background .15s}
-label.ck:active{background:var(--card2)}
-.ck input{appearance:none;-webkit-appearance:none;flex:none;width:28px;height:28px;margin:0;border:2px solid #5d8290;border-radius:50%;display:grid;place-items:center;transition:background .15s,border-color .15s}
+#list h2{margin:28px 0 4px}
+#list section:first-child h2{margin-top:14px}
+.gc{margin-left:auto;font:500 16px Barlow,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
+.gc.on{color:var(--ink)}
+label.ck{display:flex;align-items:center;gap:14px;min-height:50px;margin:0 -10px;padding:6px 10px;border-radius:var(--r2);font-size:18px;user-select:none;-webkit-user-select:none;transition:background .15s}
+label.ck:active{background:var(--fill)}
+.ck input{appearance:none;-webkit-appearance:none;flex:none;width:28px;height:28px;margin:0;border:2px solid #6d93a1;border-radius:50%;display:grid;place-items:center;transition:background .15s,border-color .15s}
 .ck input:checked{background:var(--acc);border-color:var(--acc)}
 .ck input:checked::after{content:"";width:7px;height:13px;border:solid var(--on);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
-.ck span{transition:color .15s}
+.ck span{transition:color .15s;overflow-wrap:anywhere}
 .ck input:checked+span{color:var(--done)}
-#ready{display:none;margin:20px 0 0;padding:18px;border-radius:18px;background:var(--acc);color:var(--on);font:700 24px var(--cond);text-align:center}
+#ready{display:none;margin:20px 0 0;font:700 27px/1.15 var(--cond)}
 #ready.on{display:block}
 .edl{margin-top:12px}
 .edl .chips button.danger{color:var(--bad)}
 .edl .chips button:disabled{opacity:.4}
-.eg{margin-top:26px}
-.egh{display:flex;align-items:center;gap:4px}
+.eg{margin-top:14px;padding:12px 10px 8px;border-radius:var(--r);background:var(--well)}
+.egh{display:flex;align-items:center;gap:2px}
 .egh input,li.ei input{flex:1 1 0;min-width:0}
-.eg input{min-height:44px;border:1.5px solid transparent;border-radius:10px;background:transparent;color:var(--ink);padding:6px 10px;font:500 17px Barlow,sans-serif;flex:1;width:100%}
-.eg input:focus{outline:none;border-color:var(--acc);background:var(--field)}
-.eg input::placeholder{color:#7893a0;opacity:1}
-.eg .gname{font:700 21px var(--cond);background:var(--card)}
-.eg .gnote{min-height:38px;font-size:16px;color:var(--mute);margin:2px 0 8px}
-li.ei{display:flex;align-items:center;gap:2px;padding:4px 4px 4px 6px}
-.ib{flex:none;width:38px;height:40px;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--mute);padding:0}
-.ib:active{background:var(--card2)}.ib:disabled{opacity:.25;cursor:default}
+.eg input{min-height:44px;border:1.5px solid transparent;border-radius:var(--r2);background:transparent;color:var(--ink);padding:6px 10px;font:500 17px Barlow,sans-serif;flex:1;width:100%}
+.eg input:focus{outline:none;border-color:var(--acc);background:var(--fill)}
+.eg input::placeholder{color:#8ba5b0;opacity:1}
+.eg .gname{font:700 23px var(--cond)}
+.eg .gnote{min-height:38px;font-size:16px;color:var(--soft);margin:0 0 4px}
+li.ei{display:flex;align-items:center;gap:2px}
+li.ei input{background:var(--fill);margin:3px 4px 3px 0}
+.ib{flex:none;width:38px;height:44px;display:grid;place-items:center;border:0;border-radius:var(--r2);background:none;color:var(--mute);padding:0}
+.ib:active{background:var(--fill2)}.ib:disabled{opacity:.25;cursor:default}
 .ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .ib[data-a$=del]{color:var(--bad)}
-.addi{width:100%;min-height:48px;border:0;background:none;color:var(--acc);font:600 16px Barlow,sans-serif;text-align:left;padding:0 16px}
-.addg{width:100%;margin-top:22px;color:var(--acc)}
+.addi{width:100%;min-height:46px;border:0;background:none;color:var(--acc);font:600 16px Barlow,sans-serif;text-align:left;padding:0 10px}
+.addg{width:100%;margin-top:14px}
 /* ---------- formulaires ---------- */
-.card{background:var(--card);border-radius:18px;padding:16px}
+.card{background:var(--well);border-radius:var(--r);padding:16px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
 .grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fw{grid-column:1/-1}
 .cols>div:first-child>h2:first-child{margin-top:8px}
-.f label{display:block;font-size:14px;color:var(--mute);margin:0 0 5px}
-.f input,.f select,.cn-search{width:100%;min-height:48px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font:600 19px Barlow,sans-serif;transition:border-color .15s}
+.f label{display:block;font-size:15px;line-height:1.3;color:var(--soft);margin:0 0 5px}
+.f input,.f select,.cn-search{width:100%;min-height:48px;padding:8px 12px;border-radius:var(--r2);border:1.5px solid transparent;background:var(--fill);color:var(--ink);font:600 19px Barlow,sans-serif;transition:border-color .15s}
 .f input[type=email],.f input[type=password],.f input[type=url]{font-weight:500;font-size:17px}
-.f select{appearance:none;-webkit-appearance:none;padding-right:34px;text-overflow:ellipsis;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232ec4d6' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center/18px}
+.f select{appearance:none;-webkit-appearance:none;padding-right:34px;text-overflow:ellipsis;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9c1ca' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center/18px}
 .f select option{background:#0f2932;color:var(--ink)}
 .f input:focus,.f select:focus,.cn-search:focus{outline:none;border-color:var(--acc)}
-.f input::placeholder,.cn-search::placeholder{color:#7893a0;opacity:1}
-.f input.err{border-color:var(--bad)}
+.f input::placeholder,.cn-search::placeholder{color:#8ba5b0;opacity:1}
+.f input.err,.stv input.err{border-color:var(--bad)}
 .unit{position:relative}
-.unit em{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mute);font-size:15px;pointer-events:none}
-.unit input{padding-right:44px}
+.unit em{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mute);font-size:16px;pointer-events:none}
+.unit input{padding-right:46px}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
 .sw span,.sw b{font:500 17px Barlow,sans-serif}
-.sw input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;margin:0;border-radius:999px;background:#36545f;position:relative;transition:background .15s}
+.sw input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;margin:0;border-radius:999px;background:#446470;position:relative;transition:background .15s}
 .sw input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
 .sw input:checked{background:var(--acc)}
 .sw input:checked::after{transform:translateX(20px)}
 .fb .sw+div .grid{margin-top:10px}
+#p-dive>.sw{margin:-4px 0 10px}
+/* profondeur et temps : toujours visibles, au doigt (− / +) ou au clavier */
+.stl{display:flex;align-items:center;justify-content:space-between;gap:10px}.stl+.stl{margin-top:10px}
+.stl label{font:500 17px/1.25 Barlow,sans-serif}
+.stp{flex:none;display:flex;align-items:center;gap:4px}
+.stp button{width:46px;height:52px;border:0;border-radius:var(--r2);background:var(--fill2);color:var(--ink);font:500 27px/1 Barlow,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.stp button:active{background:rgba(150,220,235,.3)}
+.stv{display:flex;align-items:baseline;gap:5px}
+.stv input{width:60px;height:52px;padding:0;border:1.5px solid transparent;border-radius:var(--r2);background:none;color:var(--ink);font:700 36px/1 var(--cond);text-align:right}
+.stv input:focus{outline:none;border-color:var(--acc);background:var(--fill)}
+.stv em{width:29px;font:500 16px Barlow,sans-serif;font-style:normal;color:var(--soft)}
 .lvl{display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,1fr) 38px;gap:8px;align-items:center;margin-top:10px}
-.lvl>b{font:700 21px var(--cond);color:var(--acc);text-align:center}
-.lvh{font-size:14px;color:var(--mute);margin:6px 0 -6px}
+.lvl>b{font:700 23px var(--cond);text-align:center}
+.lvh{font-size:15px;color:var(--soft);margin:6px 0 -6px}
 .lvi{margin:4px 0 0 28px}.lvi.bad{color:var(--bad)}
 #p-levels .addi{padding:0;margin-top:6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.chips button{min-height:38px;padding:0 13px;border-radius:999px;border:0;background:var(--card2);color:var(--ink);font:600 15px Barlow,sans-serif;transition:background .15s}
+.chips button{min-height:40px;padding:0 13px;border-radius:var(--r2);border:0;background:var(--fill2);color:var(--ink);font:600 15px Barlow,sans-serif;transition:background .15s}
 .chips.pick button{min-height:44px;min-width:58px;font-size:16px}
 .chips.pick button[aria-pressed=true]{background:var(--acc);color:var(--on)}
 .chips.even{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-.chips.even button{min-width:0;padding:0;font-size:15px}
-/* sections repliables : seules, ou réunies dans un groupe .folds */
-details.card summary{min-height:52px;margin:-14px -16px;padding:0 16px;list-style:none;display:flex;gap:10px;align-items:center;border-radius:18px}
+.chips.even button{min-width:0;padding:0}
+/* sections repliables : le réglage en cours se lit sous le titre, sans ouvrir */
+details.card summary{position:relative;min-height:60px;margin:-10px -16px;padding:9px 44px 9px 16px;list-style:none;display:flex;flex-direction:column;justify-content:center;gap:1px;border-radius:var(--r)}
 details[open].card summary{margin-bottom:0}
-details.card summary b{flex:none;font:600 17px Barlow,sans-serif}
+details.card summary b{font:600 17px/1.3 Barlow,sans-serif}
 summary:focus-visible{outline-offset:-3px}
-.sum{margin-left:auto;color:var(--mute);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-details[open].card .sum{opacity:.75}
+.sum{color:var(--mute);font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.sum:empty{display:none}
 details.card summary::-webkit-details-marker{display:none}
-details.card summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 3px 0 4px;border:solid var(--acc);border-width:0 2.4px 2.4px 0;transform:rotate(45deg);transition:transform .15s}
+details.card summary::after{content:"";position:absolute;right:20px;top:50%;width:9px;height:9px;margin-top:-7px;border:solid var(--mute);border-width:0 2.2px 2.2px 0;transform:rotate(45deg);transition:transform .15s}
 details[open].card summary::after{transform:translateY(4px) rotate(225deg)}
-.fold{padding:14px 16px}
-.fold[open]{padding-bottom:18px}
+.fold{padding:10px 16px}
+.fold[open]{padding-bottom:20px}
 .fb{margin-top:2px}
-.folds{background:var(--card);border-radius:18px;overflow:hidden}
+.folds{background:var(--well);border-radius:var(--r);overflow:hidden;padding:6px 0}
 .folds .fold{background:none;border-radius:0}
-.folds .fold+.fold,#decogases .fold,#decogases+.fold{border-top:1px solid var(--line)}
+.gd{--g:var(--mute);display:inline-block;width:9px;height:9px;margin-left:8px;border-radius:50%;background:var(--g);vertical-align:1px}
 /* avertissements et messages */
-.warnbox{position:relative;margin-bottom:26px;padding:0 0 0 30px;font-size:14px;color:#c3d6dd;text-wrap:pretty}
-.warnbox b{color:var(--warn)}
-.warnbox::before,.msgs li::before{content:"!";position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;background:var(--warn);color:var(--on);font:700 14px/20px Barlow,sans-serif;text-align:center}
-.msgs{margin:14px 0 0;padding:4px 16px;list-style:none;background:var(--card);border-radius:18px}
-.msgs li{position:relative;padding:11px 0 11px 32px;font-size:15px;text-wrap:pretty}
-.msgs li::before{top:12px;content:"i";background:var(--card2);color:var(--ink)}
+.warnbox{margin:0 0 16px;font-size:15px;color:var(--soft);text-wrap:pretty}
+.warnbox b{font-weight:600;color:var(--warn)}
+.warnbox.full{margin:28px 0 0}
+.msgs{margin:26px 0 0}
+.msgs li{position:relative;padding:0 0 0 32px;font-size:16px;text-wrap:pretty}
+.msgs li+li{margin-top:12px}
+.msgs li::before{position:absolute;left:0;top:1px;width:21px;height:21px;border-radius:50%;font:700 14px/21px Barlow,sans-serif;text-align:center;content:"i";background:var(--fill2);color:var(--ink)}
 .msgs li.w::before{content:"!";background:var(--warn);color:var(--on)}
 .msgs li.e::before{content:"!";background:var(--bad);color:var(--on)}
-/* ---------- résultats ---------- */
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-radius:18px;overflow:hidden}
-.kpi{display:flex;flex-direction:column;justify-content:space-between;gap:3px;padding:13px 6px 13px 16px}
-@supports(grid-template-rows:subgrid){.kpis{grid-template-rows:auto auto}.kpi{display:grid;grid-row:span 2;grid-template-rows:subgrid}}
-.kpi+.kpi{border-left:1px solid var(--line);padding-left:14px}
-.kpi small{display:block;font-size:14px;line-height:1.25;color:var(--mute)}
-.kpi b{font:700 34px/1.05 var(--cond);white-space:nowrap}
-.kpi b i{font-style:normal;font-size:18px;color:var(--mute);margin-left:3px}
-.kpi b i.tt{display:block;margin:3px 0 0;font:500 14px/1.2 Barlow,sans-serif;color:var(--mute)}
-.kpi b i.raw{display:block;margin:3px 0 0;font:500 14px/1.2 Barlow,sans-serif}
-#p-out .kpis+.kpis,#p-out table+.kpis,#p-out .ok+.kpis,.pl+.kpis,.pl{margin-top:12px}
-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:18px;overflow:hidden;margin-top:12px}
-th,td{padding:10px 12px;text-align:left;font-variant-numeric:tabular-nums}
-th:first-child,td:first-child{padding-left:16px}
-th{font:500 14px Barlow,sans-serif;color:var(--mute)}
-td{border-top:1px solid var(--line)}
-tbody:first-child tr:first-child td{border-top:0}
-td.d,td.t{font:700 23px var(--cond)}
-td.t{color:var(--acc)}
-.gt td+td{white-space:nowrap;padding-left:6px;padding-right:6px}.gt td.t{font-size:20px}
-td.bad,td.t.bad,b.bad{color:var(--bad)}.mgt{margin-top:0}td.warn,b.warn{color:var(--warn)}
-td.sw-row{color:#c3d6dd;font-size:15px;padding-top:7px;padding-bottom:7px;background:rgba(150,220,235,.05)}
-.gas{display:inline-flex;align-items:center;gap:6px;font-size:16px;font-weight:600;white-space:nowrap}
+.msgs li:not(.w,.e){color:var(--soft)}
+/* ---------- résultats : posés sur le fond, sans cadre ---------- */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 18px}
+.kpi{display:flex;flex-direction:column;justify-content:space-between;gap:1px}
+@supports(grid-template-rows:subgrid){.kpis{grid-template-rows:auto auto}.kpi{display:grid;grid-row:span 2;grid-template-rows:subgrid;align-content:start}}
+.kpi small{display:block;font-size:15px;line-height:1.25;color:var(--soft);align-self:end}
+.kpi b{font:700 38px/1.05 var(--cond);white-space:nowrap}
+.kpi b i{font-style:normal;font-size:20px;color:var(--soft);margin-left:3px}
+.kpi b i.tt,.kpi b i.raw{display:block;margin:3px 0 0;font:500 15px/1.2 Barlow,sans-serif;color:var(--mute)}
+#p-out .kpis+.kpis,#p-out table+.kpis,.sec .kpis{margin-top:22px}
+/* résultat du plan : reste en bas de l'écran pendant qu'on règle la plongée, puis reprend sa place au-dessus du profil */
+.dock{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:5;margin:16px 0 0;padding:13px 16px 12px;border-radius:var(--r);background:var(--solid);box-shadow:0 10px 28px rgba(0,0,0,.38)}
+.dock.msgs{margin-top:16px}
+.dock .al{display:inline-flex;align-items:center;min-height:32px;margin:4px 0 -4px;padding:0;border:0;background:none;color:var(--warn);font:600 16px Barlow,sans-serif;text-align:left}
+.dock .al.e{color:var(--bad)}
+.dock .al::after{content:"";width:7px;height:7px;margin:-3px 0 0 8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+/* au clavier, le champ actif ne se cache pas sous le bandeau */
+.p-set :is(input,select,summary,button){scroll-margin-bottom:150px}
+@media(max-height:480px){.dock{position:static}}
+.pl{margin-top:22px}
+table{width:100%;border-collapse:collapse;margin-top:4px}
+th,td{padding:8px 10px;text-align:left;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+th{font:500 15px Barlow,sans-serif;color:var(--mute);border-bottom:1px solid var(--line)}
+thead+tbody tr:first-child td{padding-top:12px}
+td.d,td.t{font:700 25px/1.2 var(--cond);white-space:nowrap}
+.gt td+td{white-space:nowrap;padding-left:6px;padding-right:6px}.gt td.t{font-size:21px}
+.gt td small,.gas+br+small{color:var(--mute);font-size:15px}
+td.bad,td.t.bad,b.bad{color:var(--bad)}td.warn,b.warn{color:var(--warn)}
+td.sw-row{color:var(--soft);font-size:16px;padding-top:12px;padding-bottom:6px}
+.gas{display:inline-flex;align-items:center;gap:7px;font-size:17px;font-weight:600;white-space:nowrap}
 /* pastille : couleur du gaz, la même dans le profil et les tableaux */
 .gas i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--g,var(--acc))}
-.ok{padding:18px 16px;border-radius:18px;background:var(--card)}
-.ok b{display:block;font:700 27px/1.1 var(--cond);color:var(--acc);margin-bottom:5px}
-.hyp{font-size:14px;color:var(--mute);margin:12px 0 0;padding:0 0 0 18px;list-style:disc;background:none;border-radius:0;overflow:visible}
-.hyp li{margin:5px 0;border:0}
-.tmax{margin:12px 0 0;font-size:15px}.tmax b{color:var(--acc)}.tmax span{color:var(--mute);font-size:14px}.tmax.over b{color:var(--bad)}
-.mgf{font-size:14px;color:var(--ink);background:var(--field);border-radius:12px;padding:4px 14px}
-.mgf p{margin:9px 0}
+.sw-row .gas{margin:0 3px;font-size:16px}
+.ok{margin-top:24px;color:var(--soft)}
+.ok b{display:block;font:700 29px/1.1 var(--cond);color:var(--ink);margin-bottom:6px}
+.hyp{font-size:15px;color:var(--soft);margin:14px 0 0;padding:0 0 0 18px;list-style:disc}
+.hyp li{margin:7px 0}
+.tmax{margin-top:10px;font-size:15px;color:var(--mute);text-wrap:pretty}.tmax:empty{display:none}
+.tmax>span{display:block;color:var(--soft)}
+.tmx{display:flex;gap:4px 22px;margin:3px 0 4px;color:var(--soft)}.tmx b{display:block;font:700 27px/1.1 var(--cond);color:var(--ink)}.tmax.over b{color:var(--bad)}
+.mgf{font-size:15px;color:var(--soft)}
+.mgf p{margin:10px 0}.mgf b{color:var(--ink)}
 /* graphiques : profil du plan, vagues, vent, marée */
-.ch{position:relative;background:var(--card);border-radius:18px;padding:8px 0;touch-action:pan-y}
+.ch{position:relative;touch-action:pan-y}
 .ch svg,.pl svg{display:block;user-select:none;-webkit-user-select:none}
-.ch text,.prof text,#pf-chart text{font:500 12px Barlow,sans-serif;fill:var(--mute)}
-.ch text.v,.prof text.v{font:700 16px var(--cond);fill:var(--ink)}
+.ch text,.prof text,#pf-chart text{font:500 13px Barlow,sans-serif;fill:var(--mute)}
+.ch text.v,.prof text.v{font:700 17px var(--cond);fill:var(--ink)}
 .gl{stroke:var(--grid)}.cx{stroke:#e8f7fa;stroke-opacity:.6}
-.ch .hint{margin:8px 16px}
-.leg{display:flex;flex-wrap:wrap;gap:4px 16px;padding:4px 16px 6px;font-size:14px}
+.nw{stroke:#e8f7fa;stroke-opacity:.45;stroke-dasharray:3 4}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;padding:6px 0 0;font-size:15px;color:var(--soft)}
+.leg .gas{font-size:16px}
 .mdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
-.tip{position:absolute;z-index:2;top:8px;min-width:140px;padding:8px 11px;background:var(--solid);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.4);font-size:14px;pointer-events:none}
-.tip p{margin:0 0 3px;color:var(--mute)}
+.tip{position:absolute;z-index:2;top:8px;min-width:150px;padding:8px 12px;background:var(--solid);border-radius:var(--r2);box-shadow:0 6px 20px rgba(0,0,0,.4);font-size:15px;pointer-events:none}
+.tip p{margin:0 0 3px;color:var(--soft)}
 .tip div{display:flex;justify-content:space-between;gap:14px}
-.tip small{color:var(--mute);font-weight:500}
+.tip small{color:var(--mute);font-size:14px;font-weight:500}
 /* ---------- Dalton et SAC ---------- */
-.tri{display:block;width:100%;max-width:340px;margin:12px auto 0;overflow:visible}
+.tri{display:block;width:100%;max-width:300px;margin:12px auto 0;overflow:visible}
 .tri path{fill:#1d5465;stroke:#1d5465;stroke-width:10;stroke-linejoin:round;cursor:pointer;transition:fill .15s,stroke .15s}
-.tri text{font:700 27px var(--cond);fill:var(--ink);text-anchor:middle;pointer-events:none}
+.tri text{font:500 15px Barlow,sans-serif;fill:var(--soft);text-anchor:middle;pointer-events:none}
+.tri text.v{font:700 27px var(--cond);fill:var(--ink)}
 .tri .on path{fill:var(--acc);stroke:var(--acc)}
 .tri .on text{fill:var(--on)}
-.formula{text-align:center;color:#c3d6dd;font-size:17px;margin:14px 0 0}
-.big{margin-top:12px;padding:20px 16px;border-radius:18px;background:linear-gradient(160deg,rgba(46,196,214,.3),rgba(46,196,214,.1));text-align:center}
-.big small{display:block;color:#c3d6dd;font-size:15px}
-.big b{display:block;font:700 68px/1.05 var(--cond);color:#fff}
-.big span{display:block;color:#c3d6dd;font-size:15px;text-wrap:balance}
+.formula{text-align:center;color:var(--soft);font-size:17px;margin:12px 0 18px}
+.big{margin-top:22px}
+.big small{display:block;color:var(--soft);font-size:17px;line-height:1.3}
+.big b{display:block;font:700 76px/1 var(--cond);margin:2px 0 6px;letter-spacing:-.5px}
+.big span{display:block;color:var(--soft);font-size:16px;text-wrap:pretty}
 .big.w b{color:var(--warn)}
 .big.e b{color:var(--bad)}
+.big+.kpis{margin-top:14px}
+#sa-det .kpi b{font-size:29px}
 /* ---------- carnet ---------- */
-.cn-search{margin-top:12px;font-weight:500;font-size:17px}
-.cn-err{color:var(--bad);font-size:15px;margin:10px 0 0}
-#cn-years,.so-days{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:12px calc(-1*var(--rr)) 12px calc(-1*var(--l));padding:3px var(--rr) 3px var(--l)}
+.cn-search{margin-top:12px;background-color:var(--well);font-weight:500;font-size:17px}
+.cn-err{color:var(--bad);font-size:16px;margin:10px 0 0}
+#cn-filt{margin-top:10px}
+#cn-years,.so-days{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:12px calc(-1*var(--rr)) 0 calc(-1*var(--l));padding:3px var(--rr) 3px var(--l)}
 #cn-years::-webkit-scrollbar,.so-days::-webkit-scrollbar{display:none}
-#cn-years button,.so-days button{flex:none;min-width:0;min-height:40px;font-size:15px}
-table.cnt{font-size:15px;table-layout:auto}
-table.cnt th,table.cnt td{padding:10px 6px;white-space:nowrap}
-table.cnt th:first-child,table.cnt td:first-child{padding-left:16px}
-table.cnt th:last-child,table.cnt td:last-child{padding-right:16px}
-table.cnt th[data-s]{cursor:pointer;user-select:none;-webkit-user-select:none}
-table.cnt th[aria-sort=ascending],table.cnt th[aria-sort=descending]{color:var(--acc)}
+#cn-years button{flex:none;min-width:0}
+table.cnt th,table.cnt td{padding:9px 6px;white-space:nowrap}
+table.cnt th:first-child,table.cnt td:first-child{padding-left:0}
+table.cnt th:last-child,table.cnt td:last-child{padding-right:0}
 table.cnt .r{text-align:right}
-table.cnt td.l{max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis}
+table.cnt td.l{max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 table.cnt th.l{width:100%}
-table.cnt td.nr{color:var(--acc);font-weight:600}
-table.cnt td.l b{font-weight:600}
 table.cnt tr[data-i],table.cnt tr[data-site]{cursor:pointer}
-table.cnt tbody tr[data-i]:active,table.cnt tbody tr[data-site]:active{background:var(--card2)}
-#cn-rows .cnt td:nth-child(2){color:var(--mute)}
-#cn-rows .cnt td.l{font-weight:600}
-table.st td:first-child,table.rec td:first-child{color:var(--mute)}
+table.cnt tbody tr[data-i]:active,table.cnt tbody tr[data-site]:active{background:var(--fill)}
+table.st td:first-child:not(.l),table.rec td:first-child{color:var(--soft)}
 table.rec td:first-child{padding-right:10px}
 .sites td.l{width:50%!important}.st .hb{width:34%;padding-left:10px!important}
-table.rec small{display:block;color:var(--mute);font-size:14px}
-.sw-row .gas{margin:0 3px;font-size:15px}
-.hb i{display:block;height:8px;border-radius:0 4px 4px 0;background:var(--acc)}
-.prof{display:block;width:100%;height:auto;background:var(--card);border-radius:18px}
-dl.dv{margin:12px 0 0;background:var(--card);border-radius:18px;overflow:hidden}
-dl.dv div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;padding:11px 16px}
-dl.dv div+div{border-top:1px solid var(--line)}
-dl.dv dt{color:var(--mute);font-size:15px;line-height:24.6px}
+table.rec small{display:block;color:var(--mute);font-size:15px;font-weight:400}
+.hb i{display:block;height:9px;border-radius:0 4px 4px 0;background:#3f8595}
+.hb i.top{background:var(--acc)}
+/* liste des plongées : deux lignes par plongée, les titres servent à trier */
+table.ls,.ls thead,.ls tbody{display:block}table.ls{margin-top:14px}
+.ls tr{display:grid;grid-template-columns:auto auto minmax(0,1fr) 58px 48px 44px;align-items:center;column-gap:8px}
+.ls thead tr{border-bottom:1px solid var(--line)}
+.ls th,.ls td{display:block;padding:0!important;border:0}
+table.ls th.l,table.ls td.l{width:auto;max-width:none}
+.ls th button{min-height:44px;padding:0 2px;border:0;background:none;color:var(--mute);font:500 15px Barlow,sans-serif;white-space:nowrap}
+.ls th[aria-sort$=ending] button{color:var(--ink);font-weight:600}
+.ls th button i{font-style:normal;color:var(--acc);margin-left:3px}
+.ls tbody tr{margin:0 -10px;padding:9px 10px;border-radius:var(--r2)}
+.ls tbody tr:first-child{margin-top:6px}
+.ls td.l{grid-column:1/4;grid-row:1;font-size:18px;line-height:1.3}
+.ls td.nr{grid-column:1;grid-row:2}
+.ls td.dt{grid-column:2/4;grid-row:2}
+.ls td.nr,.ls td.dt{color:var(--mute);font-size:15px}
+.ls td.r{grid-row:1/3;font-size:17px}
+.ls td.r i{font-style:normal;color:var(--mute);font-size:15px;margin-left:2px}
+.ls td.sac{color:var(--soft)}
+.prof{display:block;width:100%;height:auto}
+dl.dv{margin:20px 0 0}
+dl.dv div{display:grid;grid-template-columns:108px minmax(0,1fr);gap:10px;padding:6px 0}
+dl.dv dt{color:var(--mute);font-size:16px;line-height:24.6px}
 dl.dv dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
-dl.dv a,.stars{color:var(--acc)}.stars s{text-decoration:none;color:#36545f}
-.dhd{margin:6px 2px 16px}
-.dhd h2{margin:0;font-size:34px;line-height:1.05}
-.dhd p{margin:5px 0 0;color:var(--mute);font-size:16px}
-.cn-back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0;border:0;background:none;color:var(--acc);font:600 16px Barlow,sans-serif}
-#cn-map,.dmap{border-radius:18px;overflow:hidden;isolation:isolate}
+dl.dv a{color:var(--acc)}.stars s{text-decoration:none;color:#3d5d69}
+.dhd{margin:6px 0 16px}
+.dhd h2{margin:0;font-size:36px;line-height:1.05}
+.dhd p{margin:5px 0 0;color:var(--soft);font-size:17px}
+.cn-back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0;border:0;background:none;color:var(--acc);font:600 17px Barlow,sans-serif}
+#cn-map,.dmap{border-radius:var(--r);overflow:hidden;isolation:isolate}
 #cn-map{height:62vh;min-height:320px}
-.dmap{height:190px;margin-top:12px}
+.dmap{height:190px;margin-top:20px}
 #cn-map.leaflet-container,.dmap.leaflet-container{background:#0d252e;font-family:Barlow,sans-serif}
 #cn-map .leaflet-tile-pane,.dmap .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) saturate(.6)}
 #cn-map .leaflet-popup-content-wrapper,#cn-map .leaflet-popup-tip{background:var(--solid);color:var(--ink)}
-main .leaflet-container .leaflet-control-attribution{background:rgba(6,18,24,.7);color:var(--mute);font-size:11px}
+main .leaflet-container .leaflet-control-attribution{background:rgba(6,18,24,.7);color:var(--mute);font-size:12px}
 main .leaflet-container .leaflet-control-attribution a{color:var(--acc)}
-main .leaflet-container .leaflet-bar{border:0;border-radius:12px;overflow:hidden}
-main .leaflet-container .leaflet-bar a{width:38px;height:38px;line-height:38px;background:var(--solid);color:var(--acc);border-color:var(--line)}
-.cn-pop b{display:block;font:700 19px var(--cond)}
-.cn-pop small{display:block;color:var(--mute);margin:0 0 6px}
-.cn-pop button{display:block;width:100%;min-height:38px;margin-top:4px;padding:0 10px;border:0;border-radius:10px;background:var(--card2);color:var(--ink);font:600 14px Barlow,sans-serif;text-align:left}
-.pf-open{display:block;width:100%;margin-top:12px;padding:0;border:0;background:none;color:var(--acc);font:600 15px Barlow,sans-serif;text-align:center}
-.pf-open span{display:block;margin-top:8px}
+main .leaflet-container .leaflet-bar{border:0;border-radius:var(--r2);overflow:hidden}
+main .leaflet-container .leaflet-bar a{width:40px;height:40px;line-height:40px;background:var(--solid);color:var(--ink);border-color:var(--line)}
+.cn-pop b{display:block;font:700 21px var(--cond)}
+.cn-pop small{display:block;color:var(--mute);font-size:14px;margin:0 0 6px}
+.cn-pop button{display:block;width:100%;min-height:40px;margin-top:4px;padding:0 10px;border:0;border-radius:var(--r2);background:var(--fill2);color:var(--ink);font:600 15px Barlow,sans-serif;text-align:left}
+.pf-open{display:block;width:100%;margin-top:20px;padding:0;border:0;background:none;color:var(--acc);font:600 16px Barlow,sans-serif;text-align:left}
+.pf-open span{display:block;margin-top:6px}
 /* graphique plein écran */
 body.pf-on{overflow:hidden}
 .pf{position:fixed;inset:0;z-index:2000;background:linear-gradient(180deg,#0b3340,#061218)}
@@ -334,13 +384,12 @@ body.pf-on{overflow:hidden}
 /* téléphone tenu droit : le graphique est tourné pour s'afficher en paysage */
 @media (orientation:portrait) and (max-width:899px){.pf-in{width:100vh;width:100dvh;height:100vw;transform:rotate(90deg) translateY(-100%);transform-origin:top left;padding:10px max(14px,env(safe-area-inset-bottom)) 10px max(14px,env(safe-area-inset-top))}}
 .pf-bar{display:flex;align-items:center;gap:12px;min-height:40px}
-.pf-bar b{flex:0 1 auto;font:700 20px var(--cond);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34%}
+.pf-bar b{flex:0 1 auto;font:700 21px var(--cond);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34%}
 .pf-bar .chips{flex:1;flex-wrap:nowrap;overflow-x:auto;margin:0;scrollbar-width:none}
-.pf-bar .chips button{flex:none;min-height:36px;min-width:0;font-size:14px}
-.pf-x{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--card2);color:var(--ink);font-size:17px}
+.pf-bar .chips button{flex:none;min-height:40px;min-width:0;font-size:15px}
+.pf-x{flex:none;width:44px;height:44px;border-radius:var(--r2);border:0;background:var(--fill2);color:var(--ink);font-size:17px}
 .pf-wrap{position:relative;flex:1;min-height:0}
 #pf-chart{position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none}
-#pf-chart .u{font-size:11px}
 #pf-chart .dl{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round}
 #pf-chart .ceil{fill:rgba(240,181,74,.16)}
 #pf-chart .gc{stroke:var(--warn);stroke-dasharray:4 4}
@@ -349,99 +398,131 @@ body.pf-on{overflow:hidden}
 #pf-chart text.bl{fill:var(--ink);font-weight:600}
 #pf-chart .lim{stroke:var(--bad);stroke-dasharray:3 4}
 #pf-chart .dot{fill:#e8f7fa;stroke:var(--on);stroke-width:2}
-.pf-tip{position:absolute;top:6px;min-width:160px;padding:7px 11px;border-radius:12px;background:var(--solid);font-size:14px;line-height:1.35;pointer-events:none}
-.pf-tip p{margin:0 0 3px;font-weight:700;color:var(--acc)}
-.pf-tip div{display:flex;justify-content:space-between;gap:14px}.pf-tip span{color:var(--mute)}
+.pf-tip{position:absolute;top:6px;min-width:170px;padding:8px 12px;border-radius:var(--r2);background:var(--solid);font-size:15px;line-height:1.35;pointer-events:none}
+.pf-tip p{margin:0 0 3px;font-weight:600}
+.pf-tip div{display:flex;justify-content:space-between;gap:14px}.pf-tip span{color:var(--soft)}
 /* ---------- organisation ---------- */
 .so-place{display:flex;align-items:center;gap:12px}
-.so-place>div{flex:1;min-width:0}.so-place b{display:block;font:700 26px/1.1 var(--cond);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.so-place .hint{display:block;margin:3px 0 0}
-.so-place .btn{min-height:44px;padding:0 14px;font-size:15px;flex:none}
-#so-pick{margin-top:12px}
-.so-list{margin-top:12px}.so-list:empty{display:none}
-.so-res{display:block;width:100%;text-align:left;padding:11px 16px;border:0;background:none;color:var(--ink);font:500 17px Barlow,sans-serif}
+.so-place>div{flex:1;min-width:0}.so-place b{display:block;font:700 31px/1.1 var(--cond);overflow-wrap:anywhere}
+.so-place .hint{display:block;margin:2px 0 0}
+.so-place .btn{min-height:44px;padding:0 16px;font-size:16px;flex:none}
+#so-pick{margin-top:14px}
+.so-list{margin-top:10px}.so-list:empty{display:none}
+.so-res{display:block;width:calc(100% + 20px);margin:0 -10px;text-align:left;padding:9px 10px;border:0;border-radius:var(--r2);background:none;color:var(--ink);font:500 17px Barlow,sans-serif}
 .so-res b{font-weight:600}
-.so-res:active{background:var(--card2)}
-.so-res span{display:block;font-size:14px;color:var(--mute)}
-#so-map{height:52vh;min-height:300px}
-.so-m button{display:inline-flex;align-items:center;opacity:.55}
+.so-res:active{background:var(--fill)}
+.so-res span{display:block;font-size:15px;color:var(--mute)}
+#so-map{height:52vh;min-height:300px;margin-top:12px}
+.so-m button{display:inline-flex;align-items:center;opacity:.6}
 .so-m button[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 1.5px var(--acc)}
-.so-tides{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-radius:18px;margin-bottom:12px}
-.tide{padding:11px 4px 11px 14px;font-size:14px;color:var(--mute);line-height:1.3}
-.tide+.tide{border-left:1px solid var(--line)}
-.tide b{display:block;font:700 23px/1.1 var(--cond);color:var(--ink)}
-.so-tides .hint{grid-column:1/-1;margin:12px 16px}
+.so-lab{display:block;margin-top:12px;font-size:15px;color:var(--soft)}
+/* jours : les vagues et le vent les plus forts se comparent avant de choisir */
+.so-days{display:grid;grid-auto-flow:column;grid-auto-columns:88px;gap:6px}
+.so-days button{display:block;min-height:0;padding:9px 11px 10px;border:0;border-radius:var(--r2);background:var(--fill);color:var(--ink);font:400 15px/1.35 Barlow,sans-serif;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums;transition:background .15s}
+.so-days button b{display:block;font-weight:600;font-size:16px;margin-bottom:2px}
+.so-days button span{display:block;color:var(--soft)}
+.so-days button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.so-days button[aria-pressed=true] span{color:var(--on)}
+.so-tides{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 14px;margin-bottom:14px}
+.tide{font-size:15px;color:var(--soft);line-height:1.3}
+.tide b{display:block;font:700 27px/1.1 var(--cond);color:var(--ink)}
+.so-tides .hint{grid-column:1/-1;margin:0}
 .so-tw{overflow-x:auto}
-.so-t td small{color:var(--mute)}
-table.so-t{font-size:14px;margin-top:0}table.so-t th,table.so-t td{padding:9px 4px}table.so-t th{font-size:13px}table.so-t th:first-child,table.so-t td:first-child{padding-left:14px}table.so-t th:last-child,table.so-t td:last-child{padding-right:12px}
-.arr{display:inline-block;font-style:normal;color:var(--acc)}
+.so-t td small{color:var(--mute);font-size:14px}
+table.so-t{font-size:16px;margin-top:0}table.so-t th,table.so-t td{padding:8px 4px}table.so-t th{font-size:14px;padding-top:0}table.so-t th small{font-size:13px}
+.arr{display:inline-block;font-style:normal;color:var(--soft)}
 /* ---------- petits écrans, puis tablettes et ordinateurs ---------- */
-@media(max-width:374px){.kpi b{font-size:28px}.kpi{padding-left:12px}h1{font-size:36px}.home h1{font-size:58px}.tile:not(.t-plan) b{font-size:20px}}
+/* fiche d'une plongée sur téléphone : le bouton du haut ramène au carnet, pas de titre en double */
+@media(max-width:899px){.cn-fiche .hero h1,.cn-back{display:none}.cn-fiche .dhd{margin-top:0}
+/* les résultats du plan sont des enfants directs de .cols : le bandeau peut coller en bas dès le haut des réglages */
+.p-res,#p-out{display:contents}}
+@media(max-width:374px){.kpis{gap:0 12px}.kpi b{font-size:31px}.kpi b i{font-size:17px}.t-plan .kpi b{font-size:25px}h1{font-size:36px}.home h1{font-size:58px}.tile .val{font-size:30px}.tile .val.tx{font-size:23px}.stl{gap:6px}.stl label{font-size:15px}.stp{gap:3px}.stp button{width:40px}.stv{gap:3px}.stv input{width:48px;font-size:30px}.stv em{width:26px;font-size:15px}#sa-det .kpi b{font-size:24px}#sa-det .kpi b i{font-size:14px;margin-left:2px}#sa-det{gap:0 8px}.ls tr{grid-template-columns:auto auto minmax(0,1fr) 52px 42px 36px;column-gap:6px}.tide b{font-size:24px}.so-tides{gap:0 8px}.big b{font-size:66px}
+table.so-t{font-size:14px}table.so-t td small{font-size:12px}table.so-t th{font-size:13px}table.so-t th small{font-size:12px}table.so-t th,table.so-t td{padding-left:1px;padding-right:1px}}
 @media(hover:hover){
-.tile:hover,.btn:not(:disabled,.ok,.go,.quiet):hover,.chips button:not([aria-pressed=true]):hover,.lists button:not([aria-selected=true]):hover{background:rgba(150,220,235,.2)}
-.t-plan:hover{background:linear-gradient(160deg,rgba(46,196,214,.36),rgba(46,196,214,.13) 70%)}
+.tile:hover,.btn:not(:disabled,.ok,.go,.quiet):hover,.chips button:not([aria-pressed=true]):hover,.lists button:not([aria-selected=true]):hover,.stp button:hover,.so-days button:not([aria-pressed=true]):hover{background:rgba(150,220,235,.24)}
+.tile:hover{background:rgba(150,220,235,.15)}
+.t-plan:hover{background:rgba(46,196,214,.24)}
 .btn.ok:hover{background:#53d3e2}
-.seg button:not([aria-pressed=true]):hover,label.ck:hover,details.card summary:hover,table.cnt tr[data-i]:hover,table.cnt tr[data-site]:hover,.so-res:hover,.ib:not(:disabled):hover{background:rgba(150,220,235,.07)}
+.seg button:not([aria-pressed=true]):hover,label.ck:hover,details.card summary:hover,table.cnt tr[data-i]:hover,table.cnt tr[data-site]:hover,.so-res:hover,.ib:not(:disabled):hover{background:rgba(150,220,235,.08)}
+.ls th button:hover{color:var(--ink)}
 .tri g:not(.on) path:hover{fill:#27687c;stroke:#27687c}
 .nav a:hover{color:#fff}
 }
+@media(min-width:600px) and (max-width:899px){#list{columns:2;column-gap:36px}#list section{break-inside:avoid;padding-bottom:20px}#list h2,#list section:first-child h2{margin-top:0;padding-top:6px}#ck-foot:not(:has(.on)){grid-template-columns:1fr 1fr}.home .shark{right:4vw;width:min(100vw - 260px,440px);top:44px}.home #kick{max-width:none}.home .hero{height:236px}.so-days{grid-auto-columns:minmax(80px,1fr)}}
 @media(min-width:900px){
-:root{--bh:60px;--l:32px;--rr:32px}
-.wrap{max-width:1120px}
+:root{--bh:60px;--l:32px;--rr:32px;--w:1180px}
 .back,#btitle{display:none}
-.bar-in{max-width:1120px;margin:0 auto}
 body:not(.home) .nav{display:flex;align-items:center;gap:4px;width:100%}
-.nav a{padding:9px 13px;border-radius:10px;color:#b9d3db;text-decoration:none;font-weight:500;font-size:16px;white-space:nowrap}
+.nav a{padding:9px 13px;border-radius:var(--r2);color:var(--soft);text-decoration:none;font-weight:500;font-size:16px;white-space:nowrap}
 .nav a:first-child{margin:0 auto 0 -13px;font:700 26px/1 var(--cond);color:var(--ink)}
-.nav a[aria-current]{background:var(--card2);color:#fff}
-.hero{padding-top:22px;padding-bottom:22px}
-h1{font-size:52px}#kick{font-size:17px}
-.shark{width:330px;right:max(32px,calc(50vw - 560px));top:-6px}
+.nav a[aria-current]{background:var(--fill2);color:#fff}
+.hero{padding-top:14px;padding-bottom:16px}
+h1{font-size:54px}#kick{font-size:18px}
+.shark{width:300px;right:max(32px,calc(50vw - var(--w)/2));top:-14px}
 .home .hero{height:330px;padding-bottom:36px}
 .home h1{font-size:112px}
 .home #kick{font-size:21px;max-width:none;margin-top:22px}
-.home .shark{width:620px;right:max(20px,calc(50vw - 570px));top:78px;transform:rotate(163deg)}
-.tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.tile{padding:20px;min-height:176px}
-.t-plan{grid-column:span 2;grid-row:span 2}
-.t-plan b{font-size:40px}.t-plan .ds{font-size:16px}
-.t-plan .mini{margin:auto -20px -20px 0}
-#hm-plan{height:200px;margin-left:-20px}
-.t-plan .sm{padding:0 22px 20px 0;font-size:34px}.t-plan .sm i{font-size:16px}
-.t-check{min-height:0}
-#sv{max-width:552px}
-.cols{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:36px;align-items:start}
+.home .shark{width:620px;right:max(20px,calc(50vw - 590px));top:78px;transform:rotate(163deg)}
+.tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tile{padding:18px 20px 17px;min-height:176px}
+.tile .val{font-size:44px}.tile .val i{font-size:24px}.tile .val.tx{font-size:34px}
+.t-plan{grid-column:span 2;grid-row:span 2;padding-top:22px}
+.t-plan>b{font-size:42px}
+.t-plan .kpis{max-width:440px;margin-top:18px}.t-plan .kpi b{font-size:42px}
+#hm-plan{height:196px;margin:auto -20px -17px}
+.t-log{grid-column:span 2;padding-right:50%}
+#hm-dive{right:20px;top:22px;bottom:20px;width:calc(50% - 40px)}
+.t-org,.t-check{grid-column:span 2;min-height:132px}
+#sv{max-width:583px}
+.cols{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:0 48px;align-items:start}
 .cols.half{grid-template-columns:repeat(2,minmax(0,1fr))}
 main .cols>div:first-child>h2:first-child,main .cols>div>h2:first-child,main .cols>div>div>h2:first-child{margin-top:4px}
-.cols dl.dv{margin-top:0}
-.warnbox{max-width:900px}
-#hd-dalton .seg{max-width:400px}
-.tri{max-width:380px;margin-top:24px}
-.big{padding:30px 20px}.big b{font-size:88px}
-#list{columns:3;column-gap:20px}
-#list section{break-inside:avoid;padding-bottom:22px}
+/* planificateur : les réglages restent à l'écran à gauche pendant qu'on lit le plan */
+.p-set{position:sticky;top:calc(var(--bh) + 14px);max-height:calc(100vh - var(--bh) - 28px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(150,220,235,.3) transparent;border-radius:var(--r)}
+.dock{position:static;margin:0;padding:0;background:none;box-shadow:none}
+.dock .kpis{max-width:620px}
+.dock .kpi b{font-size:66px;letter-spacing:-.5px}.dock .kpi b i{font-size:28px;letter-spacing:0}.dock .kpi small{font-size:17px}
+.dock .al{margin-top:10px}
+.pl{margin-top:26px}
+.warnbox{max-width:900px;font-size:16px;margin-bottom:24px}
+#hd-dalton .seg{max-width:420px}
+.tri{max-width:440px;margin-top:20px}.formula{font-size:20px;margin-top:18px}
+.big{margin-top:30px}.cols>div>.big:first-child{margin-top:0}.big b{font-size:112px}
+#list{columns:3;column-gap:48px;margin-top:12px}
+#list section{break-inside:avoid;padding-bottom:26px}
 #list h2,#list section:first-child h2{margin-top:0;padding-top:6px}
 #ed{max-width:720px}
 #ck-foot,#cn-foot{display:flex;flex-wrap:wrap}
 #cn-lock,#so-pick{max-width:560px}
-#cn-tabs{max-width:420px}
-.ctl{display:grid;grid-template-columns:420px minmax(0,1fr);gap:0 20px;align-items:center}
-#cn-years,.so-days{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
-table.cnt{font-size:16px}
-#cn-rows .cnt th,#cn-rows .cnt td{padding-left:16px;padding-right:16px}
-.stats{columns:2;column-gap:24px;margin-top:30px}
-.stats .bl{break-inside:avoid;padding-bottom:28px}
+.ctl{display:grid;grid-template-columns:380px minmax(0,1fr);gap:0 20px;align-items:center}
+#cn-years{margin:0;padding-left:0;padding-right:0}
+.so-days{margin-left:0;margin-right:0;padding-left:0;padding-right:0;grid-auto-columns:minmax(0,1fr)}
+.so-days button{padding:11px 14px 12px}
+#so-sum .kpis{max-width:620px}#so-sum .kpi b{font-size:54px}#so-sum .kpi b i{font-size:25px}#so-sum .kpi b i.tt{font-size:16px}
+.stats{columns:2;column-gap:48px;margin-top:34px}
+.stats .bl{break-inside:avoid;padding-bottom:36px}
 .stats .bl h2{margin-top:0}
-.dmap{height:260px}
-.so-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;align-items:start}
-table.so-t{font-size:15px}
+#cn-t-stats>.kpis{max-width:620px;margin-top:22px!important}#cn-t-stats>.kpis .kpi b{font-size:54px}#cn-t-stats>.kpis .kpi b i{font-size:25px}
+.dmap{height:240px}
+.so-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;align-items:start}
+/* carnet : la liste à gauche, la plongée choisie à droite */
+#v-carnet.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 48px;align-items:start}
+.split #cn-foot,.split #cn-note{grid-column:1}
+.split #cn-detail{grid-column:2;grid-row:1/9;position:sticky;top:calc(var(--bh) + 14px);max-height:calc(100vh - var(--bh) - 28px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(150,220,235,.3) transparent}
+#v-carnet:not(.split) #cn-filt{max-width:566px}
+.split .cn-back{display:none}.split .dhd{margin-top:0}
+.split .ctl{display:block}.split #cn-years{margin-top:12px}
+.split .cols.half{display:flex;flex-direction:column;align-items:stretch}.split .cols.half>div{display:contents}.split .dmap{order:9;flex:none;height:220px}.split .foot{margin-top:18px}
+.ls tbody tr[aria-selected=true]{background:var(--fill2)}
 }
-@media(min-width:600px) and (max-width:899px){#list{columns:2;column-gap:16px}#list section{break-inside:avoid;padding-bottom:20px}#list h2,#list section:first-child h2{margin-top:0;padding-top:6px}#ck-foot:not(:has(.on)){grid-template-columns:1fr 1fr}.home .shark{right:4vw;width:min(100vw - 260px,440px);top:44px}.home #kick{max-width:none}.home .hero{height:236px}}
+@media(min-width:1180px){
+.p-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 44px;align-items:start}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body class="home">
-<header class="bar"><div class="bar-in"><button class="back" id="back" aria-label="Retour aux outils"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Outils</button><span id="btitle" aria-hidden="true"></span>
+<header class="bar"><div class="bar-in"><button class="back" id="back" aria-label="Retour aux outils"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="blab">Outils</span></button><span id="btitle" aria-hidden="true"></span>
 <nav class="nav" id="nav" aria-label="Outils"><a href="#">Scylio</a><a href="#planificateur">Planificateur</a><a href="#dalton">Dalton</a><a href="#sac">SAC</a><a href="#carnet">Carnet</a><a href="#sortie">Organisation</a><a href="#checklist">Check lists</a></nav></div></header>
 <div class="hero"><svg class="rays" viewBox="0 0 400 420" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bff3fb" stop-opacity=".17"/><stop offset="1" stop-color="#bff3fb" stop-opacity="0"/></linearGradient></defs><g fill="url(#ray)"><path d="M250 0H318L176 420H60z"/><path d="M340 0H362L262 420H214z"/><path d="M150 0H176L70 420H12z" opacity=".6"/><path d="M382 0H420L400 420H318z" opacity=".5"/></g></svg>
 <svg class="shark" viewBox="-6 20 330 82" aria-hidden="true"><defs><linearGradient id="sk" gradientUnits="userSpaceOnUse" x1="0" y1="76" x2="0" y2="47"><stop offset="0" stop-color="#f0e0c4"/><stop offset=".5" stop-color="#d9c29c"/><stop offset="1" stop-color="#b3946a"/></linearGradient><linearGradient id="sf" gradientUnits="userSpaceOnUse" x1="0" y1="98" x2="0" y2="24"><stop offset="0" stop-color="#e6d2ae"/><stop offset=".45" stop-color="#c2a57a"/><stop offset=".6" stop-color="#ab8c61"/><stop offset="1" stop-color="#c4a87d"/></linearGradient></defs>
@@ -466,15 +547,15 @@ table.so-t{font-size:15px}
 
 <section id="v-home">
 <nav class="tiles" aria-label="Outils">
-<a class="tile t-plan" href="#planificateur"><b>Planificateur déco</b><span class="ds">Paliers ZH-L16C avec GF, nitrox, trimix, gaz de déco</span><span class="mini"><span id="hm-plan"></span><span class="sm" id="hm-sum"></span></span></a>
-<a class="tile" href="#dalton"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3L22 20H2z"/><path d="M5.5 14h13" opacity=".6"/><path d="M12 14v6" opacity=".6"/></svg><b>Triangle de Dalton</b><span class="ds">MOD, best mix, PPO2</span></a>
-<a class="tile" href="#sac"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="6" width="10" height="16" rx="4"/><path d="M10 6V3h4v3M12 11v4l2 2"/></svg><b>Calculateur de SAC</b><span class="ds">Conso en surface</span></a>
-<a class="tile" href="#carnet"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6" opacity=".6"/></svg><b>Carnet de plongée</b><span class="ds" id="hm-carnet"></span></a>
-<a class="tile" href="#sortie"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" opacity=".6"/><circle cx="16" cy="6" r="3"/></svg><b>Organisation de plongée</b><span class="ds" id="hm-sortie"></span></a>
-<a class="tile t-check" href="#checklist"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7M8 14l1.5 1.5L12 13M14.5 8.5H17M14.5 14.5H17"/></svg><div><b>Check lists</b><span class="ds" id="hm-check"></span><div class="pb"><i id="hm-fill"></i></div></div></a>
+<a class="tile t-plan" href="#planificateur"><b>Planificateur déco</b><span id="hm-sum"></span><span id="hm-plan"></span></a>
+<a class="tile" href="#dalton"><b>Triangle de Dalton</b><span class="val" id="hm-dalton"></span><span class="ds" id="hm-dalton-s"></span></a>
+<a class="tile" href="#sac"><b>Calcul de SAC</b><span class="val" id="hm-sac"></span><span class="ds" id="hm-sac-s"></span></a>
+<a class="tile t-log" href="#carnet"><b>Carnet de plongée</b><span class="val tx" id="hm-carnet"></span><span class="ds" id="hm-carnet-s"></span><span id="hm-dive"></span></a>
+<a class="tile t-org" href="#sortie"><b>Organisation</b><span class="val tx" id="hm-sortie"></span><span class="ds">Météo et marées</span></a>
+<a class="tile t-check" href="#checklist"><b>Check lists</b><span class="val tx" id="hm-list"></span><span class="ds" id="hm-check"></span><div class="pb"><i id="hm-fill"></i></div></a>
 </nav>
 <p class="note">Tout reste enregistré sur cet appareil, même hors ligne une fois la page chargée.</p>
-<details class="card fold" id="sv" style="margin-top:14px"><summary><b>Sauvegarde</b><span class="sum">exporter, importer</span></summary><div class="fb">
+<details class="card fold" id="sv" style="margin-top:14px"><summary><b>Sauvegarde</b><span class="sum">Exporter ou importer tes données</span></summary><div class="fb">
 <p class="hint">Un fichier avec tes check lists, les réglages des outils et tes lieux. Il contient aussi l'e-mail du carnet, mais ni le mot de passe ni les plongées : après un import, relie ton carnet et il se recharge.</p>
 <button class="btn ok" id="sv-out">Exporter mes données</button>
 <button class="btn" id="sv-in" style="width:100%;margin-top:10px">Importer une sauvegarde</button>
@@ -487,7 +568,7 @@ table.so-t{font-size:15px}
 <section id="v-checklist" hidden>
 <div id="list"></div>
 <div id="ed" hidden></div>
-<div id="ready">Tout est prêt. Bonne plongée !</div>
+<div id="ready" role="status">Tout est prêt. Bonne plongée !</div>
 <div class="foot" id="ck-foot">
 <button class="btn" id="edit">Modifier la liste</button>
 <button class="btn" id="reset">Tout décocher</button>
@@ -497,23 +578,22 @@ table.so-t{font-size:15px}
 </section>
 
 <section id="v-planificateur" hidden>
-<div class="warnbox"><b>Outil d'aide à la planification uniquement.</b> Il ne remplace ni un ordinateur de plongée, ni une formation à la plongée en décompression, ni une table validée. Vérifiez chaque plan avec un autre outil et plongez dans les limites de votre formation.</div>
+<p class="warnbox"><b>Aide à la planification uniquement.</b> Vérifie chaque plan avec un autre outil.</p>
 
-<div class="cols"><div>
-<h2>Paramètres</h2>
-<div class="folds">
-<details class="card fold" data-k="plongee"><summary><b>Plongée</b><span class="sum" id="s-plongee"></span></summary><div class="fb"><label class="sw"><span>Multi niveaux</span><input type="checkbox" id="p-multi"></label>
-<div id="p-simple"><div class="grid">
-<div class="f"><label for="p-depth">Profondeur max</label><div class="unit"><input id="p-depth" inputmode="decimal" autocomplete="off"><em>m</em></div></div>
-<div class="f"><label for="p-time">Temps fond</label><div class="unit"><input id="p-time" inputmode="decimal" autocomplete="off"><em>min</em></div></div>
-</div><p class="hint">Temps fond compté de l'immersion au début de la remontée (descente incluse).</p></div>
+<div class="cols plan"><div class="p-set">
+<div class="card" id="p-dive"><label class="sw"><span>Multi niveaux</span><input type="checkbox" id="p-multi"></label>
+<div id="p-simple">
+<div class="stl"><label for="p-depth">Profondeur max</label><div class="stp"><button type="button" data-st="p-depth" data-d="-1" aria-label="Profondeur : 1 mètre de moins">−</button><span class="stv"><input id="p-depth" inputmode="decimal" autocomplete="off"><em>m</em></span><button type="button" data-st="p-depth" data-d="1" aria-label="Profondeur : 1 mètre de plus">+</button></div></div>
+<div class="stl"><label for="p-time">Temps fond</label><div class="stp"><button type="button" data-st="p-time" data-d="-1" aria-label="Temps fond : 1 minute de moins">−</button><span class="stv"><input id="p-time" inputmode="decimal" autocomplete="off"><em>min</em></span><button type="button" data-st="p-time" data-d="1" aria-label="Temps fond : 1 minute de plus">+</button></div></div>
+</div>
 <div id="p-levels" hidden><div class="lvl lvh" aria-hidden="true"><span></span><span>Profondeur</span><span>Durée</span><span></span></div>
 <div id="lv-rows"></div>
 <button type="button" class="addi" id="lv-add">+ Ajouter un niveau</button>
 <p class="hint">Niveau 1 : durée depuis l'immersion, descente incluse. Niveaux suivants : temps passé au niveau, le trajet est calculé et ajouté. Tous les niveaux se font au mélange fond.</p></div>
-<p class="tmax" id="p-tmax"></p></div></details>
-
-<details class="card fold" data-k="fond"><summary><b>Mélange fond</b><span class="sum" id="s-fond"></span></summary><div class="fb"><div class="grid">
+<div class="tmax" id="p-tmax"></div>
+</div>
+<div class="folds" style="margin-top:12px">
+<details class="card fold" data-k="fond"><summary><b>Mélange fond<i class="gd" style="--g:#1fa9bb"></i></b><span class="sum" id="s-fond"></span></summary><div class="fb"><div class="grid">
 <div class="f"><label for="p-o2">Oxygène</label><div class="unit"><input id="p-o2" inputmode="decimal" autocomplete="off"><em>%</em></div></div>
 <div class="f"><label for="p-he">Hélium</label><div class="unit"><input id="p-he" inputmode="decimal" autocomplete="off"><em>%</em></div></div>
 </div><div class="chips" data-for="b"><button data-m="21/0">Air</button><button data-m="32/0">EAN32</button><button data-m="21/35">Tx 21/35</button><button data-m="18/45">Tx 18/45</button><button data-m="15/55">Tx 15/55</button></div>
@@ -552,10 +632,10 @@ table.so-t{font-size:15px}
 <p class="hint">Pression surface : 1,013 bar au niveau de la mer, environ 0,9 bar à 1 000 m d'altitude.</p>
 </div></details>
 </div></div>
-<div>
-<h2>Paliers obligatoires</h2>
+<div class="p-res">
 <div id="p-out"></div>
-<details class="card fold" data-k="hyp" style="margin-top:26px"><summary><b>Hypothèses et formules</b><span class="sum">modèle, gaz, minimum gas</span></summary><div class="fb">
+<p class="warnbox full"><b>Outil d'aide à la planification uniquement.</b> Il ne remplace ni un ordinateur de plongée, ni une formation à la plongée en décompression, ni une table validée. Vérifie chaque plan avec un autre outil et plonge dans les limites de ta formation.</p>
+<details class="card fold" data-k="hyp" style="margin-top:16px"><summary><b>Hypothèses et formules</b><span class="sum">Modèle, consommation, minimum gas</span></summary><div class="fb">
 <div id="p-mgf-d" class="mgf"></div>
 <ul class="hyp" id="p-hyp"></ul></div></details>
 </div></div>
@@ -564,22 +644,22 @@ table.so-t{font-size:15px}
 <section id="v-dalton" hidden>
 <div class="cols half"><div>
 <svg class="tri" id="tri" viewBox="0 0 300 232" aria-hidden="true">
-<g id="t-ppo2" data-q="ppo2"><path d="M150 14L215 116H85z"/><text x="150" y="97">PPO2</text></g>
-<g id="t-pabs" data-q="mod"><path d="M77 129H143V222H18z"/><text x="93" y="188">Pabs</text></g>
-<g id="t-fo2" data-q="mix"><path d="M157 129H223L282 222H157z"/><text x="207" y="188">FO2</text></g>
+<g id="t-ppo2" data-q="ppo2"><path d="M150 14L215 116H85z"/><text x="150" y="80">PPO2</text><text x="150" y="107" class="v" id="tv-ppo2"></text></g>
+<g id="t-pabs" data-q="mod"><path d="M77 129H143V222H18z"/><text x="94" y="172">Pabs</text><text x="94" y="201" class="v" id="tv-pabs"></text></g>
+<g id="t-fo2" data-q="mix"><path d="M157 129H223L282 222H157z"/><text x="206" y="172">FO2</text><text x="206" y="201" class="v" id="tv-fo2"></text></g>
 </svg>
 <p class="formula" id="d-formula"></p>
 </div><div>
 
 <div id="ds-mod">
-<h2>MOD d'un mélange</h2>
+<h2 class="sr">MOD d'un mélange</h2>
 <div class="card"><div class="f"><label for="d-fo2">Oxygène du mélange</label><div class="unit"><input id="d-fo2" inputmode="decimal" autocomplete="off"><em>%</em></div></div>
 <div class="f" style="margin-top:12px"><label>PPO2 max</label><input type="hidden" id="d-ppo2"><div class="chips pick even" data-set="d-ppo2"><button>1,2</button><button>1,4</button><button>1,5</button><button>1,6</button></div></div></div>
 <div class="big" id="d-mod-out"></div>
 </div>
 
 <div id="ds-mix" hidden>
-<h2>Best mix pour une profondeur</h2>
+<h2 class="sr">Best mix pour une profondeur</h2>
 <div class="card"><div class="grid">
 <div class="f"><label for="d-depth">Profondeur</label><div class="unit"><input id="d-depth" inputmode="decimal" autocomplete="off"><em>m</em></div></div>
 <div class="f"><label for="d-end">END max</label><div class="unit"><input id="d-end" inputmode="decimal" autocomplete="off" placeholder="—"><em>m</em></div></div>
@@ -590,7 +670,7 @@ table.so-t{font-size:15px}
 </div>
 
 <div id="ds-ppo2" hidden>
-<h2>PPO2 à une profondeur</h2>
+<h2 class="sr">PPO2 à une profondeur</h2>
 <div class="card"><div class="grid">
 <div class="f"><label for="d-fo2c">Oxygène du mélange</label><div class="unit"><input id="d-fo2c" inputmode="decimal" autocomplete="off"><em>%</em></div></div>
 <div class="f"><label for="d-depthc">Profondeur</label><div class="unit"><input id="d-depthc" inputmode="decimal" autocomplete="off"><em>m</em></div></div>
@@ -603,7 +683,6 @@ table.so-t{font-size:15px}
 
 <section id="v-sac" hidden>
 <div class="cols half"><div>
-<h2>Ta plongée</h2>
 <div class="card"><div class="grid">
 <div class="f"><label for="sa-tank">Bloc</label><select id="sa-tank"><option value="7">7 L</option><option value="11">11 L (S80)</option><option value="12">12 L</option><option value="15">15 L</option><option value="17">2 x 8,5 L</option><option value="24">2 x 12 L</option></select></div>
 <div class="f"><label for="sa-time">Temps de plongée</label><div class="unit"><input id="sa-time" inputmode="decimal" autocomplete="off"><em>min</em></div></div>
@@ -613,7 +692,8 @@ table.so-t{font-size:15px}
 </div><p class="hint">La profondeur moyenne est affichée par la plupart des ordinateurs dans le carnet de plongée.</p></div>
 </div><div>
 <div class="big" id="sa-out"></div>
-<div class="foot" style="margin-top:12px"><button class="btn" id="sa-use">Utiliser comme conso fond du planificateur</button></div>
+<div class="kpis" id="sa-det"></div>
+<div class="foot" style="margin-top:22px"><button class="btn" id="sa-use">Utiliser dans le planificateur</button></div>
 <p class="note" id="sa-note">SAC = (pression de départ − pression de fin) × volume ÷ (temps × pression absolue moyenne), avec Pabs = 1 bar + profondeur moyenne / 10. Gaz parfait.</p>
 </div></div>
 </section>
@@ -627,7 +707,7 @@ table.so-t{font-size:15px}
 <button class="btn ok" id="cn-open" type="submit">Relier mon carnet</button>
 </form>
 <p class="cn-err" id="cn-err" hidden></p>
-<p class="hint">Les identifiants restent sur ce téléphone. Ils sont envoyés seulement au cloud Subsurface, en passant par le relais de Scylio, qui ne les garde pas.</p>
+<p class="hint">Tes identifiants restent sur cet appareil. Ils sont envoyés seulement au cloud Subsurface, en passant par le relais de Scylio, qui ne les garde pas.</p>
 </div>
 </div>
 <div id="cn-list" hidden>
@@ -653,29 +733,30 @@ table.so-t{font-size:15px}
 <p class="note" id="cn-note">Carnet lu sur ton cloud Subsurface. Lecture seule : les modifications se font dans Subsurface.</p>
 </section>
 <section id="v-sortie" hidden>
-<div class="card so-place">
+<div class="so-place">
 <div><b id="so-name"></b><span class="hint" id="so-coord"></span></div>
 <button class="btn" id="so-change" type="button"></button>
 </div>
 <div id="so-pick" hidden>
 <div class="seg" id="so-ptabs" role="group" aria-label="Type de lieu"><button data-t="port">Port</button><button data-t="large">Large</button><button data-t="carnet">Carnet</button><button data-t="rec">Récents</button></div>
 <div id="so-p-port"><input class="cn-search" id="so-q" type="search" placeholder="Chercher un port, une ville côtière…" autocomplete="off"><ul class="so-list" id="so-res"></ul></div>
-<div id="so-p-large" hidden><div id="so-map" class="dmap"></div><p class="hint" id="so-maphint">Touche la carte pour placer le point.</p><button class="btn ok" id="so-use" type="button" disabled>Utiliser ce point</button></div>
+<div id="so-p-large" hidden><div id="so-map" class="dmap"></div><p class="hint" id="so-maphint">Choisis un point sur la carte.</p><button class="btn ok" id="so-use" type="button" disabled>Utiliser ce point</button></div>
 <div id="so-p-carnet" hidden><ul class="so-list" id="so-sites"></ul></div>
 <div id="so-p-rec" hidden><ul class="so-list" id="so-rec"></ul></div>
 </div>
 <div id="so-main" hidden>
-<details class="card fold" style="margin-top:12px"><summary><b>Modèles</b><span class="sum">vagues et météo</span></summary><div class="fb">
-<label class="hint">Vagues et houle</label><div class="chips so-m" id="so-mw" role="group" aria-label="Modèles de vagues"></div>
-<label class="hint" style="display:block;margin-top:12px">Vent et météo</label><div class="chips so-m" id="so-ma" role="group" aria-label="Modèles météo"></div>
-<p class="hint">Touche un modèle pour l'ajouter ou le retirer des courbes.</p></div></details>
-<div class="chips pick so-days" id="so-days" role="group" aria-label="Jour"></div>
+<div class="so-days" id="so-days" role="group" aria-label="Jour"></div>
 <p class="hint" id="so-status" hidden></p>
+<div id="so-sum"></div>
 <div class="so-2"><div><h2>Hauteur des vagues <small>en mètres</small></h2><div class="ch" id="so-cw"></div></div>
 <div><h2>Vent moyen <small>en nœuds</small></h2><div class="ch" id="so-cv"></div></div>
 <div id="so-tide" hidden><h2>Marée <small>en mètres</small></h2><div class="so-tides" id="so-tides"></div><div class="ch" id="so-ct"></div>
 <p class="hint">Hauteur d'eau prévue par rapport au niveau moyen, modèle global : horaires approchés (à quelques dizaines de minutes près), peu fiables dans les ports abrités et les estuaires. Horaires officiels sur <a href="https://maree.shom.fr" target="_blank" rel="noopener">maree.shom.fr</a>.</p></div>
 <div><h2>Détail toutes les 3 heures</h2><div class="so-tw" id="so-table"></div></div></div>
+<details class="card fold" style="margin-top:32px"><summary><b>Modèles de prévision</b><span class="sum" id="so-msum"></span></summary><div class="fb">
+<span class="so-lab">Vagues et houle</span><div class="chips so-m" id="so-mw" role="group" aria-label="Modèles de vagues"></div>
+<span class="so-lab">Vent et météo</span><div class="chips so-m" id="so-ma" role="group" aria-label="Modèles météo"></div>
+<p class="hint">Choisis un modèle pour l'ajouter aux courbes ou l'en retirer.</p></div></details>
 </div>
 <p class="note">Prévisions <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0), modèles ECMWF, NOAA, Météo-France et DWD. À croiser avec le bulletin météo marine officiel avant de partir.</p>
 </section>
@@ -688,7 +769,7 @@ table.so-t{font-size:15px}
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION='2.5.1'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
+const VERSION='2.6.0'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
 $('ver').textContent=VERSION;
 const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
 const frD=x=>fr(x,x%1?1:0); // profondeur ou durée : une décimale seulement si besoin
@@ -699,18 +780,19 @@ const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 /* ---------- navigation ---------- */
 const VIEWS={
  '':{kick:'Boîte à outils de plongée : planifier, calculer, préparer.',title:'Scylio'},
- checklist:{kick:'Préparation du matériel',title:'Check lists'},
+ checklist:{kick:'',title:'Check lists'},
  planificateur:{kick:'Bühlmann ZH-L16C + GF',title:'Planificateur déco'},
- dalton:{kick:'Loi de Dalton',title:'Triangle de Dalton'},
+ dalton:{kick:'',title:'Triangle de Dalton'},
  sac:{kick:'Consommation en surface',title:'Calculateur de SAC'},
- carnet:{kick:'Cloud Subsurface',title:'Carnet'},
+ carnet:{kick:'',title:'Carnet'},
  sortie:{kick:'Météo, vagues, marées',title:'Organisation'}
 };
 function route(){
  let v=location.hash.slice(1);if(!(v in VIEWS))v='';
  const c=VIEWS[v];
+ document.body.classList.remove('cn-fiche');$('blab').textContent='Outils';$('back').setAttribute('aria-label','Retour aux outils');
  document.body.classList.toggle('home',!v);document.body.classList.toggle('pg-ck',v==='checklist');
- $('kick').textContent=c.kick;$('title').textContent=$('btitle').textContent=c.title;
+ $('kick').textContent=c.kick;$('kick').hidden=!c.kick;$('title').textContent=$('btitle').textContent=c.title;
  for(const a of $('nav').children)a.hash.slice(1)===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
  $('hd-check').hidden=v!=='checklist';$('hd-dalton').hidden=v!=='dalton';
  for(const k in VIEWS)$('v-'+(k||'home')).hidden=k!==v;
@@ -723,19 +805,34 @@ function route(){
 }
 addEventListener('hashchange',route);
 // barre du haut : elle prend un fond et reprend le titre dès que le grand titre passe dessous
-const barre=()=>document.body.classList.toggle('sc',$('title').getBoundingClientRect().bottom<document.querySelector('.bar').offsetHeight+(document.body.classList.contains('home')?60:0));
+const barre=()=>document.body.classList.toggle('sc',(document.body.classList.contains('cn-fiche')&&innerWidth<900?document.querySelector('.dhd h2'):$('title')).getBoundingClientRect().bottom<document.querySelector('.bar').offsetHeight+(document.body.classList.contains('home')?60:0));
 addEventListener('scroll',barre,{passive:true});
-// accueil : dernier plan, nombre de plongées, lieu et check list en cours
+// accueil : chaque tuile reprend le dernier état de son outil
 function homeDraw(){
- const p=lastPlan,b=$('hm-plan');
- b.innerHTML='';$('hm-sum').innerHTML='';
- if(p){b.innerHTML=planSvg(p,b.clientWidth||200,b.clientHeight||92,true);$('hm-sum').innerHTML=`<i>${p.r.ndl?'Sans palier':`DTR ${Math.round(p.r.tts)} min`}</i>${frD(p.v.depth)} m · ${Math.round(p.r.bt)} min`}
- const n=cn&&cn.data&&cn.data.dives?cn.data.dives.length:0;
- $('hm-carnet').textContent=n?`${n} plongée${n>1?'s':''}`:'Relié à Subsurface';
- $('hm-sortie').textContent=so.place?so.place.name:'Météo, vagues, marées';
- const k=ckCount();$('hm-check').textContent=`${curList().name||'Sans nom'} : ${k.ok} sur ${k.tot} pris`;$('hm-fill').style.width=(k.tot?k.ok/k.tot*100:0)+'%';
+ const p=lastPlan,b=$('hm-plan'),kp=(l,x)=>`<span class="kpi"><small>${l}</small><b>${x}</b></span>`;
+ b.innerHTML='';
+ if(p){
+  $('hm-sum').className='kpis';
+  $('hm-sum').innerHTML=kp('Profondeur',`${frD(p.v.depth)}<i>m</i>`)+kp('Fond',`${Math.round(p.r.bt)}<i>min</i>`)+(p.r.ndl?kp('Paliers','Aucun'):kp('DTR',fmtT(p.r.tts)));
+  b.innerHTML=planSvg(p,b.clientWidth||320,b.clientHeight||112,true);
+ }else{$('hm-sum').className='ds';$('hm-sum').textContent='Paliers ZH-L16C avec GF, nitrox, trimix et gaz de déco'}
+ $('hm-dalton').innerHTML=daHome.val;$('hm-dalton-s').textContent=daHome.sub;
+ $('hm-sac').innerHTML=isNaN(sacVal)?'—':`${fr(sacVal,1)}<i>L/min</i>`;
+ $('hm-sac-s').textContent=isNaN(sacVal)?'Conso en surface':`${ss['sa-time']} min à ${ss['sa-depth']} m`;
+ const ds=(cn&&cn.data&&cn.data.dives)||[],d=ds[0],m=$('hm-dive');m.innerHTML='';
+ $('hm-carnet').textContent=d?d.site||'Site inconnu':'Relier Subsurface';
+ $('hm-carnet-s').innerHTML=d?`${fdate(d.date)}<br>${[d.max!=null?fr(d.max,1)+' m':'',d.dur?Math.round(d.dur/60)+' min':''].filter(Boolean).join(', ')}`:'Tes plongées, la carte et les stats';
+ if(d&&d.prof&&d.prof.length>1)m.innerHTML=cnMini(d.prof,m.clientWidth||140,m.clientHeight||84);
+ $('hm-sortie').textContent=so.place?so.place.name:'Choisir un lieu';
+ const k=ckCount();$('hm-list').textContent=curList().name||'Sans nom';$('hm-check').textContent=`${k.ok} sur ${k.tot} pris`;$('hm-fill').style.width=(k.tot?k.ok/k.tot*100:0)+'%';
 }
-$('back').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);route()};
+// petit profil d'une plongée du carnet, sans axes
+function cnMini(p,W,H){
+ const tm=p[p.length-1][0]||1,dm=Math.max(...p.map(x=>x[1]))||1,f=x=>x.toFixed(1);
+ const l=p.map(([t,d],i)=>(i?'L':'M')+f(2+(W-4)*t/tm)+' '+f(3+(H-8)*d/dm)).join('');
+ return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${l}V3H2Z" fill="#2ec4d6" fill-opacity=".14"/><path d="${l}" fill="none" stroke="#2ec4d6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+$('back').onclick=()=>{if(document.body.classList.contains('cn-fiche'))return $('cn-back').click();history.replaceState(null,'',location.pathname+location.search);route()};
 
 /* ---------- check lists ---------- */
 const LKEY='plongee-lists-v1',OLDKEY='plongee-checklist-v1';
@@ -789,7 +886,7 @@ function renderList(){
  const l=curList(),c=ls.checked[l.id]||{};
  const gs=l.groups.filter(g=>g.items.length);
  list.innerHTML=gs.length?gs.map(g=>`<section><h2>${esc(g.name||'Sans nom')}${g.note?` <small>${esc(g.note)}</small>`:''}<span class="gc" data-g="${g.id}"></span></h2><ul>${g.items.map(it=>`<li><label class="ck"><input type="checkbox" data-id="${it.id}"${c[it.id]?' checked':''}><span>${esc(it.label||'Sans nom')}</span></label></li>`).join('')}</ul></section>`).join('')
-  :`<p class="empty">Cette liste est vide. Touche « Modifier la liste » pour ajouter des groupes et des éléments.</p>`;
+  :`<p class="empty">Cette liste est vide. Choisis « Modifier la liste » pour ajouter des groupes et des éléments.</p>`;
 }
 const ib=(a,lab,path,extra='')=>`<button class="ib" data-a="${a}" aria-label="${lab}" title="${lab}"${extra}>${path}</button>`;
 const IC={up:'<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>',down:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
@@ -1036,9 +1133,21 @@ $('p-multi').addEventListener('change',e=>{
  lvRender();
 });
 $('lv-add').onclick=()=>{ps.lv.push({d:'',t:''});lvRender();plan();$(`lv-${ps.lv.length-1}-d`).focus()};
+// boutons − / + : un pas par appui, défilement si l'on reste appuyé
+{
+ const LIM={'p-depth':[1,150],'p-time':[1,300]};let t=0;
+ const step=b=>{const e=$(b.dataset.st),[lo,hi]=LIM[b.dataset.st],v=num(e.value),n=(isNaN(v)?0:v)+ +b.dataset.d;e.value=String(Math.max(lo,Math.min(hi,Math.round(n*10)/10))).replace('.',',');plan()};
+ const stop=()=>{clearTimeout(t);t=0};
+ for(const b of document.querySelectorAll('[data-st]')){
+  b.addEventListener('click',e=>{if(b._rep){b._rep=false;return}step(b)});
+  b.addEventListener('pointerdown',e=>{if(e.button)return;stop();b._rep=false;const go=w=>{t=setTimeout(()=>{b._rep=true;step(b);go(90)},w)};go(450)});
+  for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,stop);
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+ }
+}
 $('lv-rows').onclick=e=>{const b=e.target.closest('[data-lvdel]');if(!b||ps.lv.length<2)return;ps.lv.splice(+b.dataset.lvdel,1);lvRender();plan()};
 const dgBox=$('decogases');
-dgBox.innerHTML=[0,1].map(i=>`<details class="card fold" data-k="g${i}"><summary><b>Gaz de déco ${i+1}</b><span class="sum" id="s-g${i}"></span></summary><div class="fb"><label class="sw"><span>Embarqué</span><input type="checkbox" id="g${i}-on"></label>
+dgBox.innerHTML=[0,1].map(i=>`<details class="card fold" data-k="g${i}"><summary><b>Gaz de déco ${i+1}<i class="gd" id="gd-${i}"></i></b><span class="sum" id="s-g${i}"></span></summary><div class="fb"><label class="sw"><span>Embarqué</span><input type="checkbox" id="g${i}-on"></label>
 <div id="g${i}-f"><div class="grid g3">
 <div class="f"><label for="g${i}-o2">Oxygène</label><div class="unit"><input id="g${i}-o2" inputmode="decimal" autocomplete="off"><em>%</em></div></div>
 <div class="f"><label for="g${i}-he">Hélium</label><div class="unit"><input id="g${i}-he" inputmode="decimal" autocomplete="off"><em>%</em></div></div>
@@ -1065,13 +1174,13 @@ document.querySelectorAll('#v-planificateur details.fold').forEach(d=>{d.open=!!
 function sums(v,deco){
  const t=(id,x)=>{$('s-'+id).textContent=x};
  const gn=(o,h)=>isNaN(o)?'—':gasName({o2:o/100,he:(h||0)/100});
- t('plongee',v.multi?`${v.levels.map(l=>isNaN(l.depth)?'—':frD(l.depth)).join(' → ')} m`:`${isNaN(v.depth)?'—':fr(v.depth)} m · ${isNaN(v.time)?'—':fr(v.time)} min`);
  t('fond',`${gn(v.o2,v.he)} · ${TL[v.tank]||''} · ${isNaN(v.pres)?'—':fr(v.pres)} bar`);
- ps.dg.forEach((g,i)=>{const x=deco.find(d=>d.i===i);t('g'+i,!g.on?'non embarqué':x?`${gasName(x)} à ${x.sw} m · ${TL[x.vol]||''}`:'à compléter')});
+ ps.dg.forEach((g,i)=>{const x=deco.find(d=>d.i===i);$('gd-'+i).hidden=!g.on;$('gd-'+i).style.setProperty('--g',GCOL[i+1]);t('g'+i,!g.on?'Non embarqué':x?`${gasName(x)} à ${x.sw} m · ${TL[x.vol]||''}`:'À compléter')});
  t('gf',`${isNaN(v.gfl)?'—':v.gfl}/${isNaN(v.gfh)?'—':v.gfh}`);
  {const cur=`${v.gfl}/${v.gfh}`,bs=[...$('gf-chips').children],hit=bs.some(b=>b.dataset.g===cur);for(const b of bs)b.setAttribute('aria-pressed',b.dataset.g===cur||(!hit&&b.dataset.g==='perso'))}
- t('conso',`${fr(v.sacb||0)} / ${fr(v.sacd||0)} L/min · ×${fr(v.wf||1,(v.wf||1)%1?1:0)} / ×${fr(v.wfd||1,(v.wfd||1)%1?1:0)} · ${{tout:'tout',moitie:'moitié',tiers:'tiers'}[v.strat]||'tout'}`);
- t('reglages',`${v.safe?`sécu ${v.safe} min · `:''}palier ${v.last} m · ${fr(v.asc||0)} puis ${fr(v.ascs||0)} m/min`);
+ const ef=x=>(x||1)===1?'':` × ${fr(x,x%1?1:0)}`;
+ t('conso',`Fond ${fr(v.sacb||0)}${ef(v.wf)}, déco ${fr(v.sacd||0)}${ef(v.wfd)} L/min${{moitie:', turn à la moitié',tiers:', turn au tiers'}[v.strat]||''}`);
+ t('reglages',`Dernier palier ${v.last} m, remontée ${fr(v.asc||0)} puis ${fr(v.ascs||0)} m/min${v.safe?`, sécurité ${v.safe} min`:''}`);
 }
 let lastPlan=null; // dernier plan calculé, pour le profil et la tuile de l'accueil
 // cut (multi-niveaux) : niveau refusé {i, msg} ; le plan est alors calculé sur les seuls niveaux qui le précèdent
@@ -1152,16 +1261,16 @@ function plan(ev,cut){
  if(new Set(sws).size<sws.length)errs.push('Les deux gaz de déco ont la même profondeur de changement.');
  const out=$('p-out');
  renderHyp(v);sums(v,deco);
- if(errs.length){$('p-mgf-d').innerHTML='';$('p-tmax').textContent='';out.innerHTML=`<ul class="msgs">${errs.map(e=>`<li class="e">${e}</li>`).join('')}</ul>`;return}
+ if(errs.length){$('p-mgf-d').innerHTML='';$('p-tmax').textContent='';out.innerHTML=`<ul class="msgs dock">${errs.map(e=>`<li class="e">${e}</li>`).join('')}</ul>`;return}
  // contrôles du mélange fond
  const pb=bottom.o2*(v.surf+v.depth/10);
  if(pb>1.6)warns.push(`PPO2 au fond de ${fr(pb,2)} bar : au-dessus de 1,6 bar, risque d'hyperoxie.`);
- else if(pb>v.ppo2b+0.005)warns.push(`PPO2 au fond de ${fr(pb,2)} bar : au-dessus de votre alerte (${fr(v.ppo2b,2)} bar).`);
+ else if(pb>v.ppo2b+0.005)warns.push(`PPO2 au fond de ${fr(pb,2)} bar : au-dessus de ton alerte (${fr(v.ppo2b,2)} bar).`);
  if(bottom.o2*v.surf<0.18)warns.push(`Mélange fond hypoxique en surface (PPO2 ${fr(bottom.o2*v.surf,2)} bar) : il faut un gaz de transit, non modélisé ici.`);
  const end=Math.max(0,(v.surf+v.depth/10)*(1-bottom.he)-v.surf)*10;
- if(end>30.5)warns.push(`END au fond de ${Math.round(end)} m (O2 compté narcotique) : narcose importante, ajoutez de l'hélium.`);
+ if(end>30.5)warns.push(`END au fond de ${Math.round(end)} m (O2 compté narcotique) : narcose importante, ajoute de l'hélium.`);
  const dens=(v.surf+v.depth/10)*(bottom.o2*1.429+(1-bottom.o2-bottom.he)*1.251+bottom.he*0.1786);
- if(dens>6.2)warns.push(`Densité du mélange au fond ${fr(dens,1)} g/L : au-delà de la limite de 6,2 g/L, ajoutez de l'hélium.`);
+ if(dens>6.2)warns.push(`Densité du mélange au fond ${fr(dens,1)} g/L : au-delà de la limite de 6,2 g/L, ajoute de l'hélium.`);
  else if(dens>5.2)warns.push(`Densité du mélange au fond ${fr(dens,1)} g/L : au-delà des 5,2 g/L recommandés.`);
  const opts={surf:v.surf,barPerM:0.1,asc:v.asc,ascStops:v.ascs,safety:v.safe,desc:v.desc,last6:v.last===6,gfLo:v.gfl/100,gfHi:v.gfh/100,bottom,deco,...(v.multi?{levels:v.levels}:{depth:v.depth,time:v.time})};
  const r=planDive(opts);
@@ -1171,10 +1280,9 @@ function plan(ev,cut){
   const n=lvN(r.level),b=frD(r.blocked);
   return plan(null,{i:n-1,msg:`Niveau ${n} (${frD(r.depth)} m) impossible : au-dessus du plafond de déco, un palier est obligatoire dès ${b} m. Choisis ${b} m ou plus profond, ou supprime ce niveau (les paliers sont calculés automatiquement).`});
  }
- if(r.error){$('p-mgf-d').innerHTML='';$('p-tmax').textContent='';out.innerHTML=`<ul class="msgs"><li class="e">${r.error}</li></ul>`;return}
+ if(r.error){$('p-mgf-d').innerHTML='';$('p-tmax').textContent='';out.innerHTML=`<ul class="msgs dock"><li class="e">${r.error}</li></ul>`;return}
  if(!r.ndl)warns.push(...dwarn);
  if(v.multi){
-  $('s-plongee').textContent+=` · ${Math.round(r.bt)} min`;
   // trajet, horaires (depuis l'immersion) et pression restante au départ de chaque niveau
   r.levels.forEach((l,k)=>{
    const dir=k===0?'Descente':l.depth<r.levels[k-1].depth?'Remontée':'Descente';
@@ -1193,19 +1301,21 @@ function plan(ev,cut){
  lastPlan={r,v,gases:[bottom,...deco]};
  const kp=(l,x)=>`<div class="kpi"><small>${l}</small><b>${x}</b></div>`;
  const PL='<div class="pl ch" id="pl"></div>';
- const head=v.crit.splice(0);
- let h=head.length?`<ul class="msgs" style="margin:0 0 10px">${head.map(w=>`<li class="e">${w}</li>`).join('')}</ul>`:'';
+ const head=v.crit.splice(0),headH=head.length?`<ul class="msgs" style="margin-top:18px">${head.map(w=>`<li class="e">${w}</li>`).join('')}</ul>`:'';
+ let h='',kpi='',A='',G='';
  infos.push(`PPO2 fond ${fr(pb,2)} bar, END ${Math.round(end)} m, densité ${fr(dens,1)} g/L.`);
  if(r.ndl){
   // limite sans palier : plus long temps fond sans palier obligatoire
   let ndl=0;const td=v.depth/v.desc;
   if(v.multi){ndl=v.lastT;for(let t=Math.floor(ndl)+1;t<=300&&planDive(withLast(opts,t)).ndl;t++)ndl=t}
   else for(let t=Math.floor(td)+1;t<=300;t++){const x=planDive({...opts,time:t});if(x.ndl)ndl=t;else break}
+  kpi=kp('Paliers','Aucun')+kp('Remontée',fmtT(r.tts))+kp('Durée totale',fmtT(r.runtime));
   h+=`<div class="ok"><b>Pas de palier obligatoire</b>${v.multi?`Limite sans palier en prolongeant le dernier niveau (${frD(v.lastD)} m) : ${ndl>=300?'plus de 300':frD(ndl)} min à ce niveau (encore ${frD(ndl-v.lastT)} min).`:`Limite sans palier à ${fr(v.depth)} m : ${ndl>=300?'plus de 300':ndl} min de temps fond (encore ${Math.max(0,ndl-v.time)} min).`} ${r.stops.length?`Palier de sécurité de ${r.stops[0].time} min à 5 m (sortie du palier à ${Math.round(r.stops[0].rt)}'), compté dans la remontée et la durée totale.`:'Pas de palier de sécurité prévu (à activer dans les réglages).'}</div>`;
-  h+=`<div class="kpis">${kp('Remontée',fmtT(r.tts))}${kp('Durée totale',fmtT(r.runtime))}${kp('GF',`${v.gfl}/${v.gfh}`)}</div>${PL}`;
+  h=PL+h;
  }else{
   const stopT=r.stops.reduce((a,s)=>a+s.time,0);
-  h+=`<div class="kpis">${kp('1er palier',`${r.firstStop}<i>m</i>`)}${kp('DTR',fmtT(r.tts))}${kp('Durée totale',fmtT(r.runtime))}</div>${PL}`;
+  kpi=kp('1er palier',`${r.firstStop}<i>m</i>`)+kp('DTR',fmtT(r.tts))+kp('Durée totale',fmtT(r.runtime));
+  h+=PL;
   const pre=(r.switches||[]).filter(x=>x.depth>r.firstStop);
   let rows='',cur=pre.length?pre[pre.length-1].gas:bottom;
   for(const s of r.stops){
@@ -1214,19 +1324,22 @@ function plan(ev,cut){
   }
   // changements de gaz faits pendant la remontée libre, avant le premier palier
   const preRows=pre.map(x=>`<tr><td colspan="4" class="sw-row">Passage sur ${gasTag(x.gas)} à ${x.depth} m (pendant la remontée)</td></tr>`).join('');
-  h+=`<table><thead><tr><th>Palier</th><th>Durée</th><th>Runtime</th><th>Gaz</th></tr></thead><tbody>${preRows}${rows}</tbody></table>`;
-  infos.push(`${r.stops.length} paliers, ${stopT} min de paliers. Runtime = heure de sortie du palier depuis l'immersion.`);
+  A=`<h2>Paliers obligatoires</h2><table><thead><tr><th>Palier</th><th>Durée</th><th>Runtime</th><th>Gaz</th></tr></thead><tbody>${preRows}${rows}</tbody></table>`;
+  infos.push(`${r.stops.length} palier${r.stops.length>1?'s':''}, ${stopT} min de paliers. Runtime = heure de sortie du palier depuis l'immersion.`);
  }
- h+=toxKpis(r,v,warns);
- h+=gasTable(r,v,bottom,deco,warns,opts);
- h+=`<ul class="msgs">${v.crit.map(w=>`<li class="e">${w}</li>`).join('')}${warns.map(w=>`<li class="w">${w}</li>`).join('')}${infos.map(w=>`<li>${w}</li>`).join('')}</ul>`;
+ A+=toxKpis(r,v,warns);
+ G=gasTable(r,v,bottom,deco,warns,opts);
+ const nA=v.crit.length+warns.length;
+ h=`<div class="dock"><div class="kpis">${kpi}</div>${nA?`<button type="button" class="al${v.crit.length?' e':''}" data-al>${nA} point${nA>1?'s':''} à vérifier</button>`:''}</div>${headH}${h}<div class="p-2"><div class="sec">${A}</div><div class="sec">${G}</div></div>`;
+ h+=`<ul class="msgs" id="p-msgs">${v.crit.map(w=>`<li class="e">${w}</li>`).join('')}${warns.map(w=>`<li class="w">${w}</li>`).join('')}${infos.map(w=>`<li>${w}</li>`).join('')}</ul>`;
  out.innerHTML=h;plDraw();
 }
 /* Profil du plan : une ligne par gaz respiré, l'eau au-dessus teintée de la même couleur.
    Dessiné à partir des segments du plan (r.segs), sans aucun calcul de déco. */
+const PLL=30,PLR=12; // marges du profil, partagées avec l'infobulle
 function planSvg({r,gases},W,H,mini){
  const S=r.segs,tmax=S.reduce((a,s)=>a+s.t,0)||1,dmax=Math.max(...S.map(s=>Math.max(s.d0,s.d1)))||1;
- const L=mini?0:38,R=mini?4:16,T=mini?3:12,B=mini?0:26,low=mini?10:24; // low : place sous le fond pour son étiquette
+ const L=mini?0:PLL,R=mini?0:PLR,T=mini?3:12,B=mini?0:26,low=mini?10:24; // low : place sous le fond pour son étiquette
  const X=t=>L+(W-L-R)*t/tmax,Y=d=>T+(H-T-B-low)*d/dmax,f=x=>x.toFixed(1);
  let g='',t=0;
  if(!mini){
@@ -1251,12 +1364,12 @@ function planSvg({r,gases},W,H,mini){
 }
 function plDraw(){
  const box=$('pl'),p=lastPlan;if(!box||!p||!box.clientWidth)return;
- const W=box.clientWidth,H=W>480?300:220,S=p.r.segs,used=p.gases.filter(g=>S.some(s=>s.g===g));
+ const W=box.clientWidth,H=W>480?320:230,S=p.r.segs,used=p.gases.filter(g=>S.some(s=>s.g===g));
  box.innerHTML=planSvg(p,W,H)+`<div class="tip" hidden></div>`+(used.length>1?`<div class="leg">${used.map(gasTag).join('')}</div>`:'');
  const svg=box.querySelector('svg'),tip=box.querySelector('.tip'),xg=box.querySelector('.x');
- const tmax=S.reduce((a,s)=>a+s.t,0),dmax=Math.max(...S.map(s=>Math.max(s.d0,s.d1))),X=t=>38+(W-54)*t/tmax,Y=d=>12+(H-62)*d/dmax;
+ const tmax=S.reduce((a,s)=>a+s.t,0),dmax=Math.max(...S.map(s=>Math.max(s.d0,s.d1))),X=t=>PLL+(W-PLL-PLR)*t/tmax,Y=d=>12+(H-62)*d/dmax;
  const pick=e=>{
-  const t=Math.max(0,Math.min(tmax,(e.clientX-svg.getBoundingClientRect().left-38)/(W-54)*tmax));
+  const t=Math.max(0,Math.min(tmax,(e.clientX-svg.getBoundingClientRect().left-PLL)/(W-PLL-PLR)*tmax));
   let a=0,k=0;while(k<S.length-1&&a+S[k].t<t)a+=S[k++].t;
   const s=S[k],d=s.d0+(s.d1-s.d0)*Math.min(1,(t-a)/(s.t||1));
   const ph=s.d0<s.d1?'Descente':s.d0>s.d1?'Remontée':s.ph==='deco'?'Palier':'Fond',right=X(t)>W/2;
@@ -1295,7 +1408,7 @@ function toxKpis(r,v,warns){
  else if(x.cns>=80)warns.push(`CNS de ${Math.round(x.cns)} % : au-delà de 80 %, marge faible.`);
  if(x.otu>300)warns.push(`${Math.round(x.otu)} OTU : au-delà de 300 OTU par jour, à surveiller sur plusieurs jours de plongée (limite REPEX de 850 OTU pour une seule journée).`);
  if(x.over)warns.push('Une partie du profil dépasse 1,6 bar de PPO2 : la table NOAA ne couvre pas cette zone, le CNS est extrapolé de façon prudente.');
- return `<div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="kpi"><small>CNS</small><b class="${x.cns>=100?'bad':''}">${Math.round(x.cns)}<i>%</i></b></div><div class="kpi"><small>OTU</small><b>${Math.round(x.otu)}</b></div></div>`;
+ return `<h2>Oxygène</h2><div class="kpis"><div class="kpi"><small>CNS</small><b class="${x.cns>=100?'bad':''}">${Math.round(x.cns)}<i>%</i></b></div><div class="kpi"><small>OTU</small><b>${Math.round(x.otu)}</b></div></div>`;
 }
 // consommation par gaz sur tout le profil + part du gaz fond consommée avant de quitter le fond
 function gasUse(r,v,bottom){
@@ -1348,19 +1461,19 @@ function gasTable(r,v,bottom,deco,warns,opts){
   const short=left<0,third=g!==bottom&&left<g.pres/3;
   if(short)warns.unshift(`${gasName(g)} : il manque ${Math.ceil(-left*g.vol)} L (${Math.ceil(-left)} bar) dans le bloc de ${tl[g.vol]||g.vol+' L'}.`);
   else if(third)warns.push(`${gasName(g)} : il ne reste que ${Math.round(left)} bar en fin de plongée, sous le tiers de réserve.`);
-  rows+=`<tr><td>${gasTag(g)}<br><small style="color:var(--mute)">${tl[g.vol]||g.vol+' L'} · ${fr(g.pres)} bar</small></td><td class="t">${fr(Math.ceil(need))} L</td><td>${fr(Math.round(need/g.vol))} bar</td><td class="${short||(g===bottom&&left<mgL)?'bad':third?'warn':''}">${short?'manque':fr(Math.round(left))+' bar'}</td></tr>`;
+  rows+=`<tr><td>${gasTag(g)}<br><small>${tl[g.vol]||g.vol+' L'} · ${fr(g.pres)} bar</small></td><td class="t">${fr(Math.ceil(need))} L</td><td>${fr(Math.round(need/g.vol))} bar</td><td class="${short||(g===bottom&&left<mgL)?'bad':third?'warn':''}">${short?'manque':fr(Math.round(left))+' bar'}</td></tr>`;
  }
  const atTurn=bottom.pres-fond/bottom.vol;
  const frac={tout:1,moitie:1/2,tiers:1/3}[v.strat]||1,stratL={tout:'tout le gaz utilisable',moitie:'moitié',tiers:'tiers'}[v.strat]||'tout le gaz utilisable';
  const turn=Math.ceil((bottom.pres-(bottom.pres-mgBar)*frac)/5)*5;
  // la turn pressure est un repère de demi-tour, pas un seuil de fin de plongée : seule l'alerte minimum gas s'applique
  const endB=bottom.pres-(use.get(bottom)||0)/bottom.vol;
- if(!deco.length&&atTurn>=mgL&&endB>=0&&endB<mgL)warns.unshift(`Gaz fond : ${Math.round(endB)} bar ${deco.length?'au changement de gaz':'en surface'}, paliers compris : la remontée et les paliers entament le minimum gas ${v.multi?'du dernier niveau ':''}de ${mgL} bar. Réduisez le temps fond, prenez un plus gros bloc ou un gaz de déco.`);
+ if(!deco.length&&atTurn>=mgL&&endB>=0&&endB<mgL)warns.unshift(`Gaz fond : ${Math.round(endB)} bar ${deco.length?'au changement de gaz':'en surface'}, paliers compris : la remontée et les paliers entament le minimum gas ${v.multi?'du dernier niveau ':''}de ${mgL} bar. Réduis le temps fond, prends un plus gros bloc ou un gaz de déco.`);
  if(v.multi){
   // rouge : un niveau quitté sous son propre minimum gas ; orange : seulement sous celui du niveau le plus profond
-  for(const x of lvG)if(!x.ok)v.crit.push(x.left<=0?`Niveau ${x.n} (${frD(x.d)} m) : le bloc est vide avant la fin de ce niveau.`:`Niveau ${x.n} (${frD(x.d)} m) : ${Math.round(x.left)} bar prévus en le quittant, sous son minimum gas de ${x.m.bar} bar. Réduisez les durées ou prenez un plus gros bloc.`);
+  for(const x of lvG)if(!x.ok)v.crit.push(x.left<=0?`Niveau ${x.n} (${frD(x.d)} m) : le bloc est vide avant la fin de ce niveau.`:`Niveau ${x.n} (${frD(x.d)} m) : ${Math.round(x.left)} bar prévus en le quittant, sous son minimum gas de ${x.m.bar} bar. Réduis les durées ou prends un plus gros bloc.`);
   if(!v.crit.length&&atTurn<mgBar)warns.unshift(`Fin du dernier niveau à ${Math.round(atTurn)} bar : suffisant pour remonter de ${frD(v.lastD)} m (${mgL} bar), mais sous le minimum gas du niveau le plus profond (${mgBar} bar).`);
- }else if(atTurn<mgBar)warns.unshift(atTurn<=0?`Gaz fond : le bloc est vide avant la fin du temps fond.`:`Gaz fond : ${Math.round(atTurn)} bar prévus en quittant le fond, sous le minimum gas de ${mgBar} bar. Réduisez le temps fond ou prenez un plus gros bloc.`);
+ }else if(atTurn<mgBar)warns.unshift(atTurn<=0?`Gaz fond : le bloc est vide avant la fin du temps fond.`:`Gaz fond : ${Math.round(atTurn)} bar prévus en quittant le fond, sous le minimum gas de ${mgBar} bar. Réduis le temps fond ou prends un plus gros bloc.`);
  // temps fond max (dichotomie sur le plan complet, déco comprise) :
  //  « paliers compris » : le bloc fond contient encore le minimum gas en surface, après la remontée et les paliers
  //  « en quittant le fond » : le bloc fond contient le minimum gas au décollage (les paliers peuvent l'entamer)
@@ -1386,12 +1499,12 @@ ${deco.length?`Remontée au gaz fond jusqu'au changement de gaz`:`Remontée + pa
 Une minute de plus ne respecte plus la condition.</p>`};
   const tL=search(okLeave),tmL=v.multi?`Durée max du dernier niveau (${frD(v.lastD)} m) selon le gaz`:'Temps fond max selon le gaz',tmN=v.multi?'Gaz insuffisant pour ces niveaux':'Gaz insuffisant pour cette profondeur';
   if(deco.length){
-   $('p-tmax').innerHTML=tL<=0?`${tmN} avec ces blocs.`:`${tmL} : <b>${fm(tL)} min</b> <span>(${v.multi?'fin du dernier niveau à son':'décollage du fond au'} minimum gas de ${mgL} bar ; chaque bloc de déco suffit pour les paliers)</span>`;
+   $('p-tmax').innerHTML=tL<=0?`${tmN} avec ces blocs.`:`<span>${tmL}</span><div class="tmx"><div><b>${fm(tL)} min</b></div></div>${v.multi?'Fin du dernier niveau à son':'Remontée au'} minimum gas de ${mgL} bar ; chaque bloc de déco suffit pour les paliers.`;
    $('p-tmax').classList.toggle('over',v.lastT>tL);
    if(tL>0)tmaxD=`<p><b>${v.multi?'Durée max du dernier niveau':'Temps fond max'}</b> : plus long temps ${v.multi?'au dernier niveau, les autres étant inchangés':'fond'} (plan complet recalculé minute par minute, déco comprise) pour lequel le bloc fond contient encore le minimum gas en quittant le fond, et chaque bloc de déco couvre sa part de remontée et de paliers.</p>`+det(tL,false);
   }else{
    const tS=search(okStops);
-   $('p-tmax').innerHTML=tL<=0?`${tmN} avec ce bloc.`:`${tmL} :<br><b>${fm(tS)} min</b> en comptant les paliers <span>(il reste le minimum gas de ${mgL} bar en surface)</span><br><b>${fm(tL)} min</b> sans compter les paliers <span>(minimum gas de ${mgL} bar en quittant le fond, les paliers l'entament)</span>`;
+   $('p-tmax').innerHTML=tL<=0?`${tmN} avec ce bloc.`:`<span>${tmL}</span><div class="tmx"><div><b>${fm(tS)} min</b>paliers compris</div><div><b>${fm(tL)} min</b>sans les paliers</div></div>Pour garder le minimum gas de ${mgL} bar en surface, ou seulement en quittant le fond.`;
    $('p-tmax').classList.toggle('over',v.lastT>tS);
    if(tL>0)tmaxD=`<p><b>${v.multi?'Durée max du dernier niveau':'Temps fond max'}</b> : plus long temps ${v.multi?'au dernier niveau, les autres étant inchangés':'fond'} (plan complet recalculé minute par minute, paliers compris) pour chaque condition, sans bloc de déco.</p>`+(tS>0?det(tS,true):'<p><b>En comptant les paliers</b> : impossible avec ce bloc.</p>')+det(tL,false);
   }}
@@ -1415,7 +1528,7 @@ ${fr(Math.ceil(mg))} L / ${TL[bottom.vol]||bottom.vol+' L'} (${bottom.vol} L) = 
  const sg=x=>(x<0?'−':'+')+Math.abs(x);
  const mgT=v.multi?`<h2>Minimum gas</h2><table class="gt mgt"><thead><tr><th>En quittant</th><th>Reste</th><th>MG du niveau</th><th>Marge</th></tr></thead><tbody>${lvG.map(x=>{const l=Math.round(x.left),c=x.ok?'':' bad';return `<tr><td class="d">${frD(x.d)} m</td><td class="t${c}">${l<=0?'vide':l+' bar'}</td><td>${x.m.bar} bar</td><td class="${c}">${sg(x.ok?l-x.m.bar:Math.min(-1,l-x.m.bar))} bar</td></tr>`}).join('')}</tbody></table>`:'';
  return `<h2>Gaz</h2><table class="gt"><thead><tr><th>Gaz</th><th>Besoin</th><th>Soit</th><th>Reste</th></tr></thead><tbody>${rows}</tbody></table>${mgT}
-<div class="kpis" style="grid-template-columns:repeat(${k.length},minmax(0,1fr))">${k.join('')}</div>${hint}`;
+<div class="kpis">${k.join('')}</div>${hint}`;
 }
 function renderHyp(v){
  const H=[
@@ -1433,8 +1546,11 @@ function renderHyp(v){
  $('p-hyp').innerHTML=H.map(x=>`<li>${x}</li>`).join('');
 }
 const pv=$('v-planificateur');
-pv.addEventListener('input',plan);pv.addEventListener('change',plan);
+pv.addEventListener('input',plan);
+// en quittant un champ texte, rien n'a changé depuis « input » : ne pas refaire la page sous le doigt (le bouton touché serait perdu)
+pv.addEventListener('change',e=>{if(!e.target.matches('input:not([type=checkbox])'))plan()});
 pv.addEventListener('click',e=>{
+ if(e.target.closest('[data-al]'))return $('p-msgs').scrollIntoView({behavior:'smooth',block:'center'});
  const b=e.target.closest('.chips button');if(!b)return;
  const f=b.parentElement.dataset.for;
  if(b.dataset.m){const[o,h]=b.dataset.m.split('/');
@@ -1452,6 +1568,7 @@ const ds=load(DKEY,{q:'mod','d-fo2':'32','d-ppo2':'1,4','d-depth':'40','d-ppo2b'
 const DF=['d-fo2','d-ppo2','d-depth','d-ppo2b','d-end','d-fo2c','d-depthc'];
 for(const k of DF)$(k).value=ds[k];
 const big=(el,lab,val,sub,cls='')=>{el.className='big '+cls;el.innerHTML=`<small>${lab}</small><b>${val}</b><span>${sub}</span>`};
+let daHome={val:'',sub:''}; // repris sur la tuile de l'accueil
 const ppCls=p=>p>1.6?'e':p>1.4||p<0.18?'w':'';
 function dalton(){
  for(const k of DF)ds[k]=$(k).value;store(DKEY,ds);
@@ -1460,11 +1577,12 @@ function dalton(){
  $('ds-mod').hidden=ds.q!=='mod';$('ds-mix').hidden=ds.q!=='mix';$('ds-ppo2').hidden=ds.q!=='ppo2';
  const on={mod:'t-pabs',mix:'t-fo2',ppo2:'t-ppo2'}[ds.q];
  for(const id of ['t-ppo2','t-pabs','t-fo2'])$(id).classList.toggle('on',id===on);
+ const tv={ppo2:NaN,pabs:NaN,fo2:NaN}; // valeurs écrites dans le triangle
  $('d-formula').textContent={mod:'Pabs = PPO2 ÷ FO2',mix:'FO2 = PPO2 ÷ Pabs',ppo2:'PPO2 = Pabs × FO2'}[ds.q];
  // MOD
  {const f=num(ds['d-fo2'])/100,p=num(ds['d-ppo2']),el=$('d-mod-out');
   if(!(f>0&&f<=1&&p>0))big(el,'MOD','—','Saisir le pourcentage d\'O2 et la PPO2 max');
-  else{const pa=p/f,m=(pa-1)*10;
+  else{const pa=p/f,m=(pa-1)*10;if(ds.q==='mod'){Object.assign(tv,{ppo2:p,pabs:pa,fo2:f*100});daHome={val:m<0?'—':`${fr(Math.floor(m+1e-9))}<i>m</i>`,sub:`MOD ${fr(f*100)} % à ${fr(p,1)} bar`}}
    if(m<0)big(el,'MOD','—',`Mélange trop riche : PPO2 de ${fr(f,2)} bar déjà en surface`,'e');
    else big(el,`MOD à ${fr(p,1)} bar`,`${fr(Math.floor(m+1e-9))} m`,`Pabs ${fr(pa,2)} bar = ${fr(p,2)} / ${fr(f,2)}`+(f<0.18?' · mélange hypoxique en surface':''),f<0.18?'w':'')}}
  // best mix
@@ -1475,13 +1593,16 @@ function dalton(){
     if(o+he>100){he=100-o}
     txt=`Trimix ${o}/${he} · END ${fr(Math.max(0,(pa*(1-he/100)-1)*10))} m`}
    else txt=o>=100?'Oxygène pur':o===21?'Air':o<21?'Moins d\'O2 que l\'air : un trimix ou un mélange hypoxique':`Nitrox EAN${o}`;
+   if(ds.q==='mix'){Object.assign(tv,{ppo2:p,pabs:pa,fo2:o});daHome={val:he?`${o}/${he}`:`${o}<i>%</i>`,sub:`Best mix à ${fr(d)} m`}}
    big(el,`À ${fr(d)} m, PPO2 ${fr(p,1)} bar · Pabs ${fr(pa,1)} bar`,he?`${o}/${he}`:`${o} %`,txt+(o<18?' · hypoxique en surface':''),o<18?'w':'')}}
  // PPO2
  {const f=num(ds['d-fo2c'])/100,d=num(ds['d-depthc']),el=$('d-ppo2-out');
   if(!(f>0&&f<=1&&d>=0))big(el,'PPO2','—','Saisir le pourcentage d\'O2 et la profondeur');
-  else{const pa=1+d/10,pp=pa*f;
+  else{const pa=1+d/10,pp=pa*f;if(ds.q==='ppo2'){Object.assign(tv,{ppo2:pp,pabs:pa,fo2:f*100});daHome={val:`${fr(pp,2)}<i>bar</i>`,sub:`PPO2 ${fr(f*100)} % à ${fr(d)} m`}}
    const m=pp>1.6?'Au-delà de 1,6 bar : risque d\'hyperoxie':pp>1.4?'Entre 1,4 et 1,6 bar : réservé aux paliers':pp<0.18?'Trop faible : hypoxie':'Dans la plage habituelle';
    big(el,`${fr(f*100)} % d'O2 à ${fr(d)} m`,`${fr(pp,2)} bar`,`${m} · Pabs ${fr(pa,1)} bar`,ppCls(pp))}}
+ const tx=(k,d,u)=>{$('tv-'+k).textContent=isNaN(tv[k])?'—':`${fr(tv[k],d)} ${u}`};tx('ppo2',2,'bar');tx('pabs',2,'bar');tx('fo2',0,'%');
+ if(Object.values(tv).some(isNaN))daHome={val:'—',sub:'MOD, best mix'};
 }
 const dv=$('v-dalton');
 dv.addEventListener('input',dalton);
@@ -1499,15 +1620,16 @@ let sacVal=NaN;
 function sac(){
  for(const k of SF)ss[k]=$(k).value;store(SKEY,ss);
  const V=num(ss['sa-tank']),t=num(ss['sa-time']),p0=num(ss['sa-p0']),p1=num(ss['sa-p1']),d=num(ss['sa-depth']),el=$('sa-out');
- sacVal=NaN;$('sa-use').disabled=true;
+ sacVal=NaN;$('sa-use').disabled=true;$('sa-det').innerHTML='';
  if(!(t>0&&p0>0&&p1>=0&&d>=0&&V>0))return big(el,'SAC','—','Remplir toutes les valeurs');
  if(p1>=p0)return big(el,'SAC','—','La pression de fin doit être inférieure à celle de départ','e');
  const pa=1+d/10,used=(p0-p1)*V;sacVal=used/(t*pa);
  $('sa-use').disabled=false;
- big(el,`Consommation en surface`,`${fr(sacVal,1)} L/min`,`${fr(used)} L consommés · ${fr((p0-p1)/t/pa,2)} bar/min en surface · ${fr(sacVal*pa,1)} L/min à ${fr(d)} m`);
+ big(el,`Consommation en surface`,`${fr(sacVal,1)} L/min`,'');
+ $('sa-det').innerHTML=[['Gaz consommé',`${fr(used)}<i>L</i>`],['En surface',`${fr((p0-p1)/t/pa,2)}<i>bar/min</i>`],[`À ${frD(d)} m`,`${fr(sacVal*pa,1)}<i>L/min</i>`]].map(([l,x])=>`<div class="kpi"><small>${l}</small><b>${x}</b></div>`).join('');
 }
 $('v-sac').addEventListener('input',sac);$('v-sac').addEventListener('change',sac);
-$('sa-use').onclick=()=>{if(isNaN(sacVal))return;$('p-sacb').value=String(Math.round(sacVal));plan();$('sa-use').textContent=`Conso fond du planificateur : ${Math.round(sacVal)} L/min`;setTimeout(()=>{$('sa-use').textContent='Utiliser comme conso fond du planificateur'},2500)};
+$('sa-use').onclick=()=>{if(isNaN(sacVal))return;$('p-sacb').value=String(Math.round(sacVal));plan();$('sa-use').textContent=`Conso fond réglée à ${Math.round(sacVal)} L/min`;setTimeout(()=>{$('sa-use').textContent='Utiliser dans le planificateur'},2500)};
 sac();
 
 /* ---------- carnet (cloud Subsurface, via le relais) ---------- */
@@ -1523,9 +1645,23 @@ try{localStorage.removeItem('scylio-carnet-v1')}catch(e){}
 let cn=null;try{cn=JSON.parse(localStorage.getItem(CKEY))}catch(e){}
 let cnDives=[],cnCur=null,cnBusy=false;
 const cnMsg=t=>{$('cn-err').textContent=t;$('cn-err').hidden=!t};
+// ordinateur, onglet Liste : la liste reste à gauche, la plongée choisie s'affiche à droite
+const cnSplit=()=>innerWidth>=1100&&cnUi.tab==='liste';
+let cnView='lock';
 function cnShow(which){
- $('cn-lock').hidden=which!=='lock';$('cn-list').hidden=which!=='list';$('cn-detail').hidden=which!=='detail';
- $('cn-foot').hidden=which!=='list';
+ cnView=which;const sp=which!=='lock'&&cnSplit();
+ $('v-carnet').classList.toggle('split',sp);
+ $('cn-lock').hidden=which!=='lock';$('cn-list').hidden=which==='lock'||(which==='detail'&&!sp);$('cn-detail').hidden=which!=='detail'&&!(sp&&cnCur);
+ $('cn-foot').hidden=$('cn-list').hidden;
+ const f=which==='detail'&&!sp;document.body.classList.toggle('cn-fiche',f);
+ $('blab').textContent=f?'Carnet':'Outils';$('back').setAttribute('aria-label',f?'Retour au carnet':'Retour aux outils');
+ $('btitle').textContent=f?$('cn-detail').querySelector('.dhd h2').textContent:'Carnet';
+ cnMark();
+}
+// ligne de la plongée affichée à droite
+function cnMark(){
+ const on=$('v-carnet').classList.contains('split')&&cnCur&&cnDives.find(x=>x.date===cnCur.date&&x.time===cnCur.time);
+ for(const r of $('cn-rows').querySelectorAll('tr[data-i]'))r.setAttribute('aria-selected',!!on&&+r.dataset.i===on.i);
 }
 function carnetOpen(){
  if(cn&&cn.data){cnLoad(cn.data);cnShow(cnCur?'detail':'list');if(Date.now()-new Date(cn.sync)>6*3600e3||(cn.data.v||0)<CNV)cnSync(false)}
@@ -1782,9 +1918,10 @@ function cnTab(t){
  cnUi.tab=t;store('scylio-carnet-ui',cnUi);
  for(const b of $('cn-tabs').children)b.setAttribute('aria-pressed',b.dataset.t===t);
  for(const k of['liste','carte','stats'])$('cn-t-'+k).hidden=k!==t;
+ if(cnView!=='lock')cnShow(cnSplit()&&cnCur?'detail':'list');
  if(t==='liste')cnRows();else if(t==='carte')cnMap();else cnStats();
 }
-$('cn-tabs').onclick=e=>{const b=e.target.closest('button');if(b)cnTab(b.dataset.t)};
+$('cn-tabs').onclick=e=>{const b=e.target.closest('button');if(b){cnCur=null;cnTab(b.dataset.t)}};
 $('cn-years').onclick=e=>{const b=e.target.closest('button');if(!b)return;cnUi.year=b.dataset.y;
  for(const x of $('cn-years').children)x.setAttribute('aria-pressed',x===b);cnTab(cnUi.tab)};
 
@@ -1793,18 +1930,21 @@ const SORTS={n:d=>d.n??-1,date:d=>d.date+d.time,site:d=>(d.site||'').toLowerCase
 function cnRows(){
  const q=$('cn-q').value.trim().toLowerCase();
  let ds=cnYearDives();if(q)ds=ds.filter(d=>q.split(/\s+/).every(w=>d._q.includes(w)));
- if(!ds.length){$('cn-rows').innerHTML=`<p class="empty">${cnDives.length?'Aucune plongée ne correspond.':'Le carnet est vide.'}</p>`;return}
+ if(!ds.length){if(cnSplit()&&cnCur){cnCur=null;cnShow('list')}$('cn-rows').innerHTML=`<p class="empty">${cnDives.length?'Aucune plongée ne correspond.':'Le carnet est vide.'}</p>`;return}
  const f=SORTS[cnUi.sort]||SORTS.date,dir=cnUi.dir;
  ds=ds.slice().sort((a,b)=>{const x=f(a),y=f(b);return (x<y?-1:x>y?1:0)*dir});
- const th=(k,l,c='')=>`<th data-s="${k}" class="${c}" aria-sort="${cnUi.sort===k?(dir>0?'ascending':'descending'):'none'}">${l}${cnUi.sort===k?(dir>0?' ▲':' ▼'):''}</th>`;
- $('cn-rows').innerHTML=`<p class="hint">${ds.length} plongée${ds.length>1?'s':''}. Touche un titre de colonne pour trier.</p><table class="cnt"><thead><tr>${th('n','N°')}${th('date','Date')}${th('site','Lieu','l')}${th('dur','Durée','r')}${th('max','Prof.','r')}${th('sac','SAC','r')}</tr></thead><tbody>${ds.map(d=>`<tr data-i="${d.i}"><td class="nr">${d.n??''}</td><td>${fshort(d.date)}</td><td class="l">${esc(d.site||'—')}</td><td class="r">${d.dur?Math.round(d.dur/60)+"'":''}</td><td class="r">${d.max!=null?fr(d.max,1):''}</td><td class="r">${d.sac!=null?fr(d.sac,1):''}</td></tr>`).join('')}</tbody></table><p class="hint">Durée en minutes, profondeur max en mètres, SAC en L/min (calculée quand le volume et les pressions des blocs sont dans Subsurface).</p>`;
+ const th=(k,l,c='')=>`<th class="${c}" aria-sort="${cnUi.sort===k?(dir>0?'ascending':'descending'):'none'}"><button type="button" data-s="${k}">${l}${cnUi.sort===k?`<i>${dir>0?'▲':'▼'}</i>`:''}</button></th>`;
+ $('cn-rows').innerHTML=`<table class="cnt ls"><thead><tr>${th('n','N°')}${th('date','Date')}${th('site','Lieu','l')}${th('max','Prof.','r')}${th('dur','Durée','r')}${th('sac','SAC','r')}</tr></thead><tbody>${ds.map(d=>`<tr data-i="${d.i}" tabindex="0"><td class="nr">${d.n?'n° '+d.n:''}</td><td class="dt">${fdate(d.date)}</td><td class="l">${esc(d.site||'Site inconnu')}</td><td class="r">${d.max!=null?fr(d.max,1)+'<i>m</i>':''}</td><td class="r">${d.dur?Math.round(d.dur/60)+"'":''}</td><td class="r sac">${d.sac!=null?fr(d.sac,1):''}</td></tr>`).join('')}</tbody></table><p class="hint">${ds.length} plongée${ds.length>1?'s':''}. Les titres servent à trier. SAC en L/min, calculée quand le volume et les pressions des blocs sont dans Subsurface.</p>`;
+ // ordinateur : la première plongée de la liste s'ouvre d'office
+ if(cnSplit()&&(!cnCur||!ds.some(d=>d.date===cnCur.date&&d.time===cnCur.time)))cnDetail(ds[0]);else cnMark();
 }
 $('cn-q').addEventListener('input',cnRows);
 $('cn-rows').onclick=e=>{
- const h=e.target.closest('th[data-s]');
- if(h){const k=h.dataset.s;if(cnUi.sort===k)cnUi.dir=-cnUi.dir;else{cnUi.sort=k;cnUi.dir=k==='site'?1:-1}store('scylio-carnet-ui',cnUi);return cnRows()}
- const r=e.target.closest('tr[data-i]');if(r){cnDetail(cnDives[+r.dataset.i]);scrollTo(0,0)}
+ const h=e.target.closest('button[data-s]');
+ if(h){const k=h.dataset.s;if(cnUi.sort===k)cnUi.dir=-cnUi.dir;else{cnUi.sort=k;cnUi.dir=k==='site'?1:-1}store('scylio-carnet-ui',cnUi);cnRows();$('cn-rows').querySelector(`[data-s=${k}]`).focus();return}
+ const r=e.target.closest('tr[data-i]');if(r){cnDetail(cnDives[+r.dataset.i]);if(!cnSplit())scrollTo(0,0);else $('cn-detail').scrollTop=0}
 };
+$('cn-rows').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('tr[data-i]'))e.target.click()};
 
 /* carte (Leaflet + OpenStreetMap, chargés à la demande) */
 let lf=null,cnMapObj=null,cnLayer=null;
@@ -1835,15 +1975,16 @@ async function cnMap(){
 $('cn-map').addEventListener('click',e=>{const b=e.target.closest('.cn-pop button');if(b){cnDetail(cnDives[+b.dataset.i]);scrollTo(0,0)}});
 
 /* stats */
+const MOISL=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const MOIS3=['jan','fév','mar','avr','mai','jun','jul','aoû','sep','oct','nov','déc'];
 function cnBars(bars,month,label){
  const W=cnW(),H=W>480?230:180,T=30,B=30,n=bars.length,sl=(W-24)/n,w=Math.min(26,sl*.64),top=Math.max(1,...bars.map(b=>b[1]));
  const every=month?1:Math.ceil(n/Math.floor((W-24)/38)),two=n>8;
  return `<svg class="prof" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Nombre de plongées par ${label}"><line x1="12" x2="${W-12}" y1="${H-B}" y2="${H-B}" class="gl"/>${bars.map(([l,v],i)=>{const h=(H-T-B)*v/top,cx=12+(i+.5)*sl,x=cx-w/2,y=H-B-h,q=Math.min(4,h);
-  return `<g><title>${l} : ${v} plongée${v>1?'s':''}</title><rect x="${cx-sl/2}" y="0" width="${sl}" height="${H}" fill="transparent"/>${v?`<path d="M${x} ${H-B}V${y+q}q0 ${-q} 4 ${-q}h${w-8}q4 0 4 ${q}V${H-B}Z" fill="#2ec4d6"/><text x="${cx}" y="${y-7}" text-anchor="middle" class="v">${v}</text>`:''}${i%every===0?`<text x="${cx}" y="${H-10}" text-anchor="middle">${month?l:(two?"'"+l.slice(2):l)}</text>`:''}</g>`}).join('')}</svg>`;
+  return `<g><title>${l} : ${v} plongée${v>1?'s':''}</title><rect x="${cx-sl/2}" y="0" width="${sl}" height="${H}" fill="transparent"/>${v?`<path d="M${x} ${H-B}V${y+q}q0 ${-q} 4 ${-q}h${w-8}q4 0 4 ${q}V${H-B}Z" fill="${v===top?'#2ec4d6':'#3f8595'}"/><text x="${cx}" y="${y-7}" text-anchor="middle" class="v">${v}</text>`:''}${i%every===0?`<text x="${cx}" y="${H-10}" text-anchor="middle">${month?l:(two?"'"+l.slice(2):l)}</text>`:''}</g>`}).join('')}</svg>`;
 }
 // largeur d'un graphique du carnet : toute la colonne, ou la moitié quand les stats passent sur deux colonnes
-const cnW=()=>{const w=$('v-carnet').clientWidth||340;return innerWidth>=900?Math.floor((w-24)/2):w};
+const cnW=()=>{const w=$('v-carnet').clientWidth||340;return innerWidth>=900?Math.floor((w-48)/2):w};
 function cnStats(){
  const ds=cnYearDives(),el=$('cn-t-stats');
  if(!ds.length){el.innerHTML='<p class="empty">Aucune plongée.</p>';return}
@@ -1861,11 +2002,13 @@ function cnStats(){
  const top5=cnUi.site?[]:Object.entries(bySite).sort((a,b)=>b[1]-a[1]).slice(0,10);
  const rec=(lab,d,v)=>d?`<tr data-i="${d.i}"><td>${lab}</td><td class="l">${esc(d.site||'—')}<small>${fdate(d.date)}</small></td><td class="r">${v}</td></tr>`:'';
  const deep=dm.length?ds.reduce((a,d)=>(d.max||0)>(a.max||0)?d:a):null,long=du.length?ds.reduce((a,d)=>(d.dur||0)>(a.dur||0)?d:a):null,sacMax=sa.length?ds.reduce((a,d)=>(d.sac||0)>(a.sac||0)?d:a):null;
- const bl=x=>`<section class="bl">${x}</section>`,hb=(k,m)=>`<td class="hb"><i style="width:${m?100*k/m:0}%"></i></td>`;
+ const bl=x=>`<section class="bl">${x}</section>`,hb=(k,m)=>`<td class="hb"><i${k&&k===m?' class="top"':''} style="width:${m?100*k/m:0}%"></i></td>`;
  const bands=[[0,20],[20,30],[30,40],[40,60],[60,1e9]].map(([lo,hi])=>[lo,hi,ds.filter(d=>d.max!=null&&d.max>lo-(lo?0:1)&&d.max<=hi).length]),bm=Math.max(...bands.map(b=>b[2])),pm=Math.max(nd,dk,du0);
- el.innerHTML=`<div class="kpis" style="margin-top:12px"><div class="kpi"><small>Plongées</small><b>${ds.length}</b></div><div class="kpi"><small>Temps cumulé</small><b class="tp">${Math.floor(tot/3600)}<i style="margin:0 4px 0 2px">h</i>${String(Math.round(tot%3600/60)).padStart(2,'0')}</b></div><div class="kpi"><small>Sites</small><b>${nsites}</b></div></div>
-<div class="stats">${perYear?bl(`<h2>Plongées par an</h2>${cnBars(perYear,false,'an')}`):''}
-${bl(`<h2>Plongées par mois</h2>${cnBars(perMonth,true,'mois')}${perYear?'<p class="hint">Toutes années confondues : tes saisons de plongée.</p>':''}`)}
+ // la conclusion au-dessus du graphique (rien au-delà de trois ex aequo)
+ const best=(b,f)=>{const m=Math.max(...b.map(x=>x[1])),w=b.filter(x=>x[1]===m).map(x=>x[0]);return m&&b.length>1&&w.length<4?`<p class="sub">${f(w,m)}</p>`:''},et=a=>a.length>1?a.slice(0,-1).join(', ')+' et '+a[a.length-1]:a[0];
+ el.innerHTML=`<div class="kpis" style="margin-top:20px"><div class="kpi"><small>Plongées</small><b>${ds.length}</b></div><div class="kpi"><small>Temps cumulé</small><b class="tp">${Math.floor(tot/3600)}<i style="margin:0 4px 0 2px">h</i>${String(Math.round(tot%3600/60)).padStart(2,'0')}</b></div><div class="kpi"><small>Sites</small><b>${nsites}</b></div></div>
+<div class="stats">${perYear?bl(`<h2>Plongées par an</h2>${best(perYear,(l,n)=>l.length>1?`${n} en ${et(l)}, tes années les plus actives.`:`${n} en ${l[0]}, ton année la plus active.`)}${cnBars(perYear,false,'an')}`):''}
+${bl(`<h2>Plongées par mois</h2>${best(perMonth,(l,n)=>`Surtout en ${et(l.map(x=>MOISL[MOIS3.indexOf(x)]))}${perYear?', toutes années confondues':''}.`)}${cnBars(perMonth,true,'mois')}`)}
 <section class="bl"><h2>Moyennes et max</h2><table class="cnt st"><thead><tr><th></th><th class="r">Moyenne</th><th class="r">Max</th></tr></thead><tbody>${line('Profondeur max',dm,'m')}${line('Durée',du,'min',x=>fr(x))}${line('SAC',sa,'L/min')}</tbody></table>
 <p class="hint">Profondeur : moyenne des profondeurs max de chaque plongée. SAC calculée sur ${sa.length} plongée${sa.length>1?'s':''} sur ${ds.length}.</p>
 </section><section class="bl"><h2>Par profondeur max</h2><table class="cnt st"><tbody>${bands.map(([lo,hi,k])=>hi>1e8&&!k?'':`<tr><td>${hi>1e8?'Plus de 60 m':lo+' – '+hi+' m'}</td>${hb(k,bm)}<td class="r">${k}</td><td class="r">${fr(100*k/ds.length)} %</td></tr>`).join('')}</tbody></table>
@@ -1874,13 +2017,13 @@ ${bl(`<h2>Plongées par mois</h2>${cnBars(perMonth,true,'mois')}${perYear?'<p cl
 <p class="hint">Paliers obligatoires, d'après l'ordinateur de plongée (passage en déco enregistré dans Subsurface). Les paliers de sécurité ne comptent pas.</p>
 </section>${wts.length?`<section class="bl"><h2>Température de l'eau</h2><div class="kpis"><div class="kpi"><small>Min</small><b>${fr(Math.min(...wts),0)}<i>°C</i></b></div><div class="kpi"><small>Moyenne</small><b>${fr(wts.reduce((a,b)=>a+b,0)/wts.length,1)}<i>°C</i></b></div><div class="kpi"><small>Max</small><b>${fr(Math.max(...wts),0)}<i>°C</i></b></div></div></section>`:''}
 <section class="bl"><h2>Records</h2><table class="cnt rec"><tbody>${rec('Plus profonde',deep,deep&&fr(deep.max,1)+' m')}${rec('Plus longue',long,long&&Math.round(long.dur/60)+' min')}${rec('SAC la plus forte',sacMax,sacMax&&fr(sacMax.sac,1)+' L/min')}</tbody></table>
-</section>${top5.length?`<section class="bl"><h2>Sites les plus plongés</h2><p class="hint" style="margin-top:0">Touche un site pour filtrer.</p><table class="cnt st sites"><tbody>${top5.map(([s,n])=>`<tr class="ns" data-site="${esc(s)}"><td class="l">${esc(s)}</td>${hb(n,top5[0][1])}<td class="r">${n}</td></tr>`).join('')}</tbody></table></section>`:''}</div>`;
+</section>${top5.length?`<section class="bl"><h2>Sites les plus plongés</h2><p class="sub">Choisis un site pour voir ses plongées.</p><table class="cnt st sites"><tbody>${top5.map(([s,n])=>`<tr class="ns" data-site="${esc(s)}"><td class="l">${esc(s)}</td>${hb(n,top5[0][1])}<td class="r">${n}</td></tr>`).join('')}</tbody></table></section>`:''}</div>`;
 }
-$('cn-t-stats').onclick=e=>{const st=e.target.closest('tr[data-site]');if(st){cnUi.site=st.dataset.site;cnFiltUi();cnTab('liste');scrollTo(0,0);return}
+$('cn-t-stats').onclick=e=>{const st=e.target.closest('tr[data-site]');if(st){cnUi.site=st.dataset.site;cnCur=null;cnFiltUi();cnTab('liste');scrollTo(0,0);return}
  const r=e.target.closest('tr[data-i]');if(r){cnDetail(cnDives[+r.dataset.i]);scrollTo(0,0)}};
 function cnProfile(p,max,W=340){
  if(!p||p.length<2)return '';
- const H=W>480?280:210,L=38,R=16,T=14,B=28,tmax=p[p.length-1][0]||1;
+ const H=W>480?280:210,L=30,R=12,T=14,B=28,tmax=p[p.length-1][0]||1;
  const dm=Math.max(5,Math.ceil((max||Math.max(...p.map(x=>x[1])))/5)*5);
  const X=t=>L+(W-L-R)*t/tmax,Y=d=>T+(H-T-B)*d/dm;
  const line=p.map(([t,d],k)=>(k?'L':'M')+X(t).toFixed(1)+' '+Y(d).toFixed(1)).join('');
@@ -1891,6 +2034,8 @@ function cnProfile(p,max,W=340){
  return `<svg class="prof" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Profil de la plongée"><defs><linearGradient id="cn-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ec4d6" stop-opacity=".12"/><stop offset="1" stop-color="#2ec4d6" stop-opacity=".34"/></linearGradient></defs>${grid}<path d="${line}L${X(p[p.length-1][0])} ${Y(0)}L${X(p[0][0])} ${Y(0)}Z" fill="url(#cn-g)"/><path d="${line}" fill="none" stroke="#2ec4d6" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
 }
 const cnGas=c=>c.he?`Tx ${fr(c.o2||21)}/${fr(c.he)}`:c.o2&&c.o2!==21?(c.o2===100?'O2':`EAN${fr(c.o2)}`):'Air';
+// profil de la fiche à la largeur de sa colonne
+function cnProfFit(){const b=$('cn-pf'),d=cnCur&&cnDives.find(x=>x.date===cnCur.date&&x.time===cnCur.time);if(b&&d&&b.clientWidth)b.firstElementChild.outerHTML=cnProfile(d.prof,d.max,b.clientWidth)}
 function cnDetail(d){
  cnCur={date:d.date,time:d.time};
  const row=(k,v)=>v?`<div><dt>${k}</dt><dd>${v}</dd></div>`:'';
@@ -1900,11 +2045,11 @@ function cnDetail(d){
  $('cn-detail').innerHTML=`<button class="cn-back" id="cn-back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Retour au carnet</button>
 <div class="dhd"><h2>${esc(d.site||'Site inconnu')}</h2><p>${d.n?`Plongée ${d.n}, `:''}${fdate(d.date)} à ${d.time}</p></div>
 <div class="cols half"><div><div class="kpis"><div class="kpi"><small>Prof. max</small><b>${d.max!=null?fr(d.max,1):'—'}<i>m</i></b></div><div class="kpi"><small>Durée</small><b>${d.dur?Math.round(d.dur/60):'—'}<i>min</i></b></div><div class="kpi"><small>Prof. moy.</small><b>${d.avg!=null?fr(d.avg,1):'—'}<i>m</i></b></div></div>
-${d.prof&&d.prof.length>1?`<button class="pf-open" id="cn-pf" aria-label="Ouvrir le graphique en plein écran">${cnProfile(d.prof,d.max,$('v-carnet').clientWidth>880?Math.floor(($('v-carnet').clientWidth-36)/2):$('v-carnet').clientWidth)}<span>Voir en plein écran</span></button>`:''}
+${d.prof&&d.prof.length>1?`<button class="pf-open" id="cn-pf" aria-label="Ouvrir le graphique en plein écran"><svg></svg><span>Voir en plein écran</span></button>`:''}
 ${d.gps?'<div id="cn-dmap" class="dmap"></div>':''}
 </div><div><dl class="dv">${row('Voyage',esc(d.trip||''))}${row('Lieu',esc([d.site,d.pays].filter(Boolean).join(', ')))}${row('GPS',gps)}${row('Eau',d.wt!=null?fr(d.wt,1)+' °C':'')}${row('Air',d.at!=null?fr(d.at,1)+' °C':'')}${row('Blocs',cyl)}${row('SAC',d.sac!=null?fr(d.sac,1)+' L/min':'')}${row('Lest',d.lest?fr(d.lest,1)+' kg':'')}${row('Combinaison',esc(d.suit||''))}${row('Binôme',esc(d.buddy||''))}${row('Guide',esc(d.guide||''))}${row('Ordinateur',esc(d.ordi||''))}${row('Note',d.rating?`<span class="stars" role="img" aria-label="${d.rating} sur 5">${'★'.repeat(d.rating)}<s>${'★'.repeat(Math.max(0,5-d.rating))}</s></span>`:'')}${row('Tags',esc((d.tags||[]).join(', ')))}${row('Notes',esc(d.notes||''))}</dl>
 ${canSac?'<div class="foot"><button class="btn" id="cn-sac">Calculer la SAC de cette plongée</button></div>':''}</div></div>`;
- cnShow('detail');
+ cnShow('detail');cnProfFit();
  cnDiveMap(d);if($('cn-pf'))$('cn-pf').onclick=()=>pfOpen(d);
  $('cn-back').onclick=()=>{if(cnDMap){cnDMap.remove();cnDMap=null}cnCur=null;cnShow('list');if(cnUi.tab==='carte'&&cnMapObj)setTimeout(()=>cnMapObj.invalidateSize(),0);scrollTo(0,0)};
  if(canSac)$('cn-sac').onclick=()=>{
@@ -2028,8 +2173,7 @@ function pfDraw(){
  let g='';
  // profondeur
  const st=dmax<=20?5:dmax<=50?10:20;
- for(let v=0;v<=dmax;v+=st)g+=`<line x1="${L}" x2="${W-R}" y1="${Yd(v)}" y2="${Yd(v)}" class="gl"/><text x="${L-6}" y="${Yd(v)+4}" text-anchor="end">${v}</text>`;
- g+=`<text x="${L-6}" y="${T+dh+16}" text-anchor="end" class="u">m</text>`;
+ for(let v=0;v<=dmax;v+=st)g+=`<line x1="${L}" x2="${W-R}" y1="${Yd(v)}" y2="${Yd(v)}" class="gl"/><text x="${L-6}" y="${Yd(v)+4}" text-anchor="end">${v||'0 m'}</text>`;
  if(S.stop.some(v=>v>0))g+=`<path d="${path(S.t,S.stop.map(v=>v||0),Yd)}L${X(tmax)} ${T}L${L} ${T}Z" class="ceil"/>`;
  const dl=path(S.t,S.d,Yd);
  g+=`<path d="${dl}L${X(tmax)} ${Yd(0)}L${X(S.t[0])} ${Yd(0)}Z" fill="url(#pf-g)"/><path d="${dl}" class="dl"/>`;
@@ -2095,12 +2239,14 @@ function soOpen(){soChips();soPlace();if(so.place&&!soData)soFetch()}
 function soChips(){
  const mk=(id,list,sel)=>{$(id).innerHTML=list.map(([k,l,c])=>`<button data-k="${k}" aria-pressed="${sel.includes(k)}"><i class="mdot" style="background:${c}"></i>${l}</button>`).join('')};
  mk('so-mw',SO_W,so.mw);mk('so-ma',SO_A,so.ma);
+ const nm=(l,k)=>l.filter(m=>k.includes(m[0])).map(m=>m[1]).join(', ');
+ $('so-msum').textContent=`${nm(SO_W,so.mw)} ; ${nm(SO_A,so.ma)}`;
 }
 function soPlace(){
  const p=so.place;
  $('so-name').textContent=p?p.name:'Aucun lieu choisi';
  $('so-coord').textContent=p?`${p.kind==='large'?'Au large · ':p.kind==='carnet'?'Site du carnet · ':'Port · '}${p.lat.toFixed(3)}, ${p.lon.toFixed(3)}`:'Choisis un port, un point au large ou un site de ton carnet.';
- $('so-main').hidden=!p;$('so-change').textContent=p?'Changer de lieu':'Choisir un lieu';
+ $('so-main').hidden=!p;$('so-change').textContent='Changer';$('so-change').setAttribute('aria-label','Changer de lieu');$('so-change').hidden=!p;
  if(!p)soPicker(true);
 }
 function soPicker(show){
@@ -2185,26 +2331,35 @@ function soRender(){
  const D=soData;if(!D)return;
  const times=D.a.hourly.time,days=[...new Set(times.map(t=>t.slice(0,10)))];
  if(!soDay||!days.includes(soDay))soDay=days[0];
- $('so-days').innerHTML=days.map(d=>{const dt=new Date(d+'T12:00');return `<button data-d="${d}" aria-pressed="${d===soDay}">${JOURS[dt.getDay()]} ${dt.getDate()}</button>`}).join('');
+ // sous chaque jour : vagues et vent moyen les plus forts, tous modèles choisis confondus
+ const mxDay=(H,v,ms,d)=>{let m=null;for(const k of ms)soV(H,v,k,ms.length).forEach((x,i)=>{if(x!=null&&H.time[i].startsWith(d)&&(m==null||x>m))m=x});return m};
+ const mxW=d=>mxDay(D.w.hourly,'wave_height',D.mw,d),mxV=d=>mxDay(D.a.hourly,'wind_speed_10m',D.ma,d),mxG=d=>mxDay(D.a.hourly,'wind_gusts_10m',D.ma,d);
+ const un=(x,n,u)=>x==null?'—':`${fr(x,n)} ${u}`;
+ $('so-days').innerHTML=days.map(d=>{const dt=new Date(d+'T12:00');return `<button data-d="${d}" aria-pressed="${d===soDay}"><b>${JOURS[dt.getDay()]} ${dt.getDate()}</b><span>${un(mxW(d),1,'m')}</span><span>${un(mxV(d),0,'nds')}</span></button>`}).join('');
+ {const kp=(l,x)=>`<div class="kpi"><small>${l}</small><b>${x}</b></div>`,w=mxW(soDay),vt=mxV(soDay),g=mxG(soDay),T=D.t&&D.t.hourly&&D.t.hourly.sea_surface_temperature,eau=T?T.filter((x,i)=>x!=null&&D.t.hourly.time[i].startsWith(soDay)):[];
+  const t=new Date(soDay+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  $('so-sum').innerHTML=`<h2>${t[0].toUpperCase()+t.slice(1)}</h2><div class="kpis">${kp('Vagues max',w==null?'—':`${fr(w,1)}<i>m</i>`)}${kp('Vent max',vt==null?'—':`${fr(vt)}<i>nds</i>${g!=null?`<i class="tt">rafales ${fr(g)} nds</i>`:''}`)}${kp('Eau',eau.length?`${fr(eau.reduce((a,b)=>a+b,0)/eau.length)}<i>°C</i>`:'—')}</div>`}
+ // heure qu'il est sur place, pour situer « maintenant » sur les courbes du jour
+ const off=D.a.utc_offset_seconds,loc=new Date(Date.now()+(off!=null?off:-new Date().getTimezoneOffset()*60)*1000).toISOString(),now=loc.slice(0,10)===soDay?+loc.slice(11,13)+ +loc.slice(14,16)/60:null;
  const idx=(T)=>T.map((t,i)=>t.startsWith(soDay)?i:-1).filter(i=>i>=0);
  const wi=idx(D.w.hourly.time),ai=idx(times);
  const hr=t=>t.slice(11,16);
  // vagues
  const wser=D.mw.map(m=>{const c=SO_W.find(x=>x[0]===m);return{name:c[1],c:c[2],v:wi.map(i=>soV(D.w.hourly,'wave_height',m,D.mw.length)[i])}});
- soChart('so-cw',wi.map(i=>hr(D.w.hourly.time[i])),wser,'m',1);
+ soChart('so-cw',wi.map(i=>hr(D.w.hourly.time[i])),wser,'m',1,false,now);
  const aser=D.ma.map(m=>{const c=SO_A.find(x=>x[0]===m);return{name:c[1],c:c[2],v:ai.map(i=>soV(D.a.hourly,'wind_speed_10m',m,D.ma.length)[i]),g:ai.map(i=>soV(D.a.hourly,'wind_gusts_10m',m,D.ma.length)[i])}});
- soChart('so-cv',ai.map(i=>hr(times[i])),aser,'nds',0);
+ soChart('so-cv',ai.map(i=>hr(times[i])),aser,'nds',0,false,now);
  // marée
  if(D.t&&D.t.hourly&&D.t.hourly.sea_level_height_msl&&D.t.hourly.sea_level_height_msl.some(v=>v!=null)){
   const T=D.t.hourly.time,H=D.t.hourly.sea_level_height_msl,ti=idx(T);
-  soChart('so-ct',ti.map(i=>hr(T[i])),[{name:'Hauteur d\'eau',c:'#2ec4d6',v:ti.map(i=>H[i])}],'m',2,true);
+  $('so-tide').hidden=false; // affichée avant de dessiner, sinon la courbe n'a pas de largeur
+  soChart('so-ct',ti.map(i=>hr(T[i])),[{name:'Hauteur d\'eau',c:'#2ec4d6',v:ti.map(i=>H[i])}],'m',2,true,now);
   const ex=[];for(let i=1;i<H.length-1;i++){const a=H[i-1],b=H[i],c=H[i+1];if(a==null||b==null||c==null)continue;
    if((b>a&&b>=c)||(b<a&&b<=c)){const den=a-2*b+c,off=den?Math.max(-.5,Math.min(.5,(a-c)/(2*den))):0;const ts=new Date(T[i]).getTime()+off*3600e3;ex.push({hi:b>a,t:ts,h:b-(a-c)*off/4})}}
   const day=ex.filter(e=>{const d=new Date(e.t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`===soDay});
   const hm=t=>{const d=new Date(t);return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
   $('so-tides').style.gridTemplateColumns=day.length?`repeat(${day.length},minmax(0,1fr))`:'';
   $('so-tides').innerHTML=day.length?day.map(e=>`<span class="tide">${e.hi?'Pleine mer':'Basse mer'}<b>${hm(e.t)}</b>${fr(e.h,2)} m</span>`).join(''):'<span class="hint">Pas de pleine ou basse mer nette ce jour (marnage faible).</span>';
-  $('so-tide').hidden=false;
  }else $('so-tide').hidden=true;
  // tableau détaillé : premier modèle de vagues et premier modèle météo choisis
  const m0=D.mw[0],a0=D.ma[0],nw=D.mw.length,na=D.ma.length,W=D.w.hourly,A=D.a.hourly;
@@ -2218,14 +2373,14 @@ function soRender(){
   rows.push(`<tr><td>${h}h</td><td class="r">${wh!=null?fr(wh,1)+' m':'—'}${wp!=null?` <small>${fr(wp)} s</small>`:''} ${arrow(wd)}</td><td class="r">${sh!=null?fr(sh,1)+' m':'—'}${sp!=null?` <small>${fr(sp)} s</small>`:''} ${arrow(sd)}</td><td class="r">${ws!=null?fr(ws):'—'}${wg!=null?`<small>/${fr(wg)}</small>`:''} ${arrow(wdd)}</td><td class="r">${ta!=null?fr(ta)+'°':''}</td><td class="r">${pr?fr(pr,1):''}</td></tr>`)}
  const sv=sst?sst.filter((v,i)=>v!=null&&D.t.hourly.time[i].startsWith(soDay)):[];
  $('so-table').innerHTML=`<table class="cnt so-t"><thead><tr><th>Heure</th><th class="r">Vagues</th><th class="r">Houle</th><th class="r">Vent <small>nds</small></th><th class="r">Air</th><th class="r">Pluie <small>mm</small></th></tr></thead><tbody>${rows.join('')}</tbody></table>
-<p class="hint">Vagues et houle : ${SO_W.find(x=>x[0]===m0)[1]} ; vent (moyen/rafales), air et pluie : ${SO_A.find(x=>x[0]===a0)[1]}. Les flèches indiquent où vont les vagues et le vent.${sv.length?` Eau en surface : ${fr(Math.min(...sv),0)} à ${fr(Math.max(...sv),0)} °C.`:''}</p>`;
+<p class="hint">Vagues et houle : ${SO_W.find(x=>x[0]===m0)[1]} ; vent (moyen/rafales), air et pluie : ${SO_A.find(x=>x[0]===a0)[1]}. Les flèches indiquent où vont les vagues et le vent.${sv.length?` Eau en surface : ${fr(Math.min(...sv),0)===fr(Math.max(...sv),0)?'':fr(Math.min(...sv),0)+' à '}${fr(Math.max(...sv),0)} °C.`:''}</p>`;
 }
 $('so-days').onclick=e=>{const b=e.target.closest('button');if(!b)return;soDay=b.dataset.d;soRender()};
 // courbe : un seul axe, une ligne par modèle, infobulle au toucher
-function soChart(id,labels,ser,unit,dec,signed){
- const box=$(id),W=box.clientWidth||340,H=W>480?210:176,L=38,R=16,T=10,B=24,n=labels.length;if(!n){box.innerHTML='<p class="hint">Pas de données.</p>';return}
+function soChart(id,labels,ser,unit,dec,signed,now){
+ const box=$(id),W=box.clientWidth||340,H=W>480?220:184,L=30,R=12,T=12,B=26,n=labels.length;if(!n){box.innerHTML='<p class="hint">Pas de données.</p>';return}
  const all=ser.flatMap(s=>s.v).filter(v=>v!=null);
- if(!all.length){box.innerHTML='<p class="hint">Pas de données pour ce lieu (point trop près de la terre ?).</p>';return}
+ if(!all.length){box.innerHTML='<p class="hint">Pas de données pour ce lieu, sans doute trop près de la terre.</p>';return}
  let lo=signed?Math.min(...all):0,hi=Math.max(...all);if(hi-lo<(signed?.2:1))hi=lo+(signed?.2:1);
  const pad=(hi-lo)*.08;hi+=pad;if(signed)lo-=pad;
  const X=i=>L+(W-L-R)*(n>1?i/(n-1):.5),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
@@ -2233,6 +2388,7 @@ function soChart(id,labels,ser,unit,dec,signed){
  const sd=step<1?(step*10%1?2:1):0;
  for(let v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${L-5}" y="${Y(v)+4}" text-anchor="end">${fr(v,sd)}</text>`}
  labels.forEach((l,i)=>{if(i%3===0)g+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${l.slice(0,2)}h</text>`});
+ if(now!=null&&n>1){const x=X(Math.min(n-1,now));g+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" class="nw"/>`}
  for(const s of ser){let d='',pen=false;s.v.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);pen=true});
   if(ser.length===1&&s.v.every(v=>v!=null))g+=`<path d="${d}V${H-B}H${L}Z" fill="${s.c}" fill-opacity=".12"/>`;
   g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`}
@@ -2248,7 +2404,10 @@ addEventListener('resize',()=>{
  if(!$('v-sortie').hidden&&soData)soRender();
  if(!$('v-home').hidden)homeDraw();
  if(!$('v-planificateur').hidden)plDraw();
- if(!$('v-carnet').hidden&&cn&&cn.data){if(!$('cn-detail').hidden){const d=cnCur&&cnDives.find(x=>x.date===cnCur.date&&x.time===cnCur.time),b=$('cn-pf');if(d&&b)b.firstElementChild.outerHTML=cnProfile(d.prof,d.max,b.clientWidth)}else if(cnUi.tab==='stats')cnStats()}
+ if(!$('v-carnet').hidden&&cn&&cn.data){
+  // passage d'une à deux colonnes (ou l'inverse) : la vue est refaite
+  if(cnSplit()!==$('v-carnet').classList.contains('split')){cnShow(cnCur?'detail':'list');if(cnUi.tab==='liste')cnRows()}
+  if(!$('cn-detail').hidden)cnProfFit();else if(cnUi.tab==='stats')cnStats()}
 });
 
 /* ---------- sauvegarde : export et import des listes et réglages ---------- */

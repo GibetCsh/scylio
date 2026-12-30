@@ -6,10 +6,18 @@ dans Safari, puis Partager > « Sur l'écran d'accueil » (sur Android : Chrome,
 
 ## Affichage
 
+- Principes : ce qu'on saisit est dans un panneau sombre (`--well`), ce qui est calculé est posé directement sur le fond ;
+  le turquoise (`--acc`) est réservé aux actions, à la sélection et aux courbes ; deux rayons seulement (`--r` pour les
+  panneaux, `--r2` pour les commandes) ; un trait uniquement sous les titres de tableau ; textes de 15 px et plus,
+  13 px au minimum dans les graphiques.
 - Téléphone : une colonne, barre du haut fine qui reprend le titre au défilement ; zones de l'encoche et de la Dynamic
-  Island respectées (la roussette de l'accueil reste en dessous). À partir de 900 px de large : menu des outils en haut et contenu sur plusieurs colonnes ; tablette
-  (600 à 899 px) : check lists sur deux colonnes.
-- Tuiles de l'accueil : profil du dernier plan, nombre de plongées du carnet, dernier lieu, avancement de la check list.
+  Island respectées (la roussette de l'accueil reste en dessous). Planificateur : le bandeau de résultats (`.dock`) reste
+  en bas de l'écran pendant les réglages, puis reprend sa place au-dessus du profil.
+- Tablette (600 à 899 px) : check lists sur deux colonnes.
+- Ordinateur (à partir de 900 px) : menu des outils en haut et contenu sur plusieurs colonnes ; les réglages du
+  planificateur restent à gauche. À partir de 1100 px, la liste du carnet et la fiche de la plongée choisie sont côte à côte.
+- Tuiles de l'accueil : dernier état de chaque outil (dernier plan et son profil, Dalton, SAC, dernière plongée du carnet,
+  lieu, avancement de la check list).
 - Couleurs et tailles : variables CSS en tête d'`index.html` (`:root`). Graphiques dessinés en SVG à la largeur réelle.
 - Une couleur fixe par gaz du planificateur (fond, déco 1, déco 2 : constante `GCOL`), lisible par les daltoniens.
 
@@ -19,7 +27,7 @@ dans Safari, puis Partager > « Sur l'écran d'accueil » (sur Android : Chrome,
   librement ou raccourcis 70/80, 70/85, 80/80, 85/85), nitrox ou trimix, jusqu'à deux gaz
   de déco, plongée simple ou multi-niveaux, profil de la plongée (une couleur par gaz, valeurs au toucher), gestion du gaz (turn pressure, minimum gas, temps fond max), CNS et OTU. Aide à la planification seulement :
   ne remplace ni un ordinateur ni une formation.
-  - **Multi niveaux** (interrupteur dans la section Plongée) : jusqu'à 8 niveaux (profondeur + durée). Durée du
+  - **Multi niveaux** (interrupteur au-dessus de la profondeur) : jusqu'à 8 niveaux (profondeur + durée). Durée du
     niveau 1 descente incluse ; pour les suivants, le trajet est calculé et ajouté. Paliers, gaz, CNS et OTU sont
     calculés sur tout le profil, au mélange fond jusqu'à la remontée finale. Un niveau au-dessus du plafond de déco (GF
     bas) est refusé et le plan s'arrête au niveau précédent ; un niveau incomplet est ignoré. C'est signalé en tête des résultats. PPO2, END et densité au niveau le plus profond. Minimum gas donné au niveau le
@@ -43,6 +51,8 @@ dans Safari, puis Partager > « Sur l'écran d'accueil » (sur Android : Chrome,
     profondeur et les infos choisies à ce moment de la plongée.
 - **Organisation de plongée** : prévisions sur 7 jours pour un lieu au choix : port (recherche par nom), point au
   large (touché sur la carte), site du carnet (ceux qui ont des coordonnées) ou lieu récent.
+  - Sous chaque jour, vagues et vent moyen les plus forts prévus (tous modèles choisis confondus) ; résumé de la
+    journée choisie et heure actuelle repérée sur les courbes.
   - Hauteur des vagues par modèle, au choix : ECMWF WAM, GFS Wave (NOAA), Météo-France MFWAM, DWD EWAM et GWAM.
   - Vent moyen et rafales par modèle : ECMWF IFS, GFS, Météo-France (Arome/Arpege), ICON (DWD).
   - Marée : hauteur d'eau prévue (modèle global, approchée près des côtes) et heures des pleines et basses mers,
