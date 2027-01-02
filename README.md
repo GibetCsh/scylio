@@ -28,9 +28,9 @@ dans Safari, puis Partager > « Sur l'écran d'accueil » (sur Android : Chrome,
   de déco, gaz de transit si le mélange fond l'exige, plongée simple ou multi-niveaux, profil de la plongée (une couleur par gaz, valeurs au toucher), gestion du gaz (turn pressure, minimum gas, temps fond max), plans de secours, CNS et OTU. Aide à la planification seulement :
   ne remplace ni un ordinateur ni une formation.
   - **Temps fond max selon le gaz** : plus long temps fond, descente comprise, pour lequel le bloc fond contient encore le minimum
-    gas en quittant le fond (et en surface, paliers compris, sans gaz de déco). La descente est comptée à sa pression moyenne. Le
-    même calcul avec tout le temps à la profondeur max, comme à la main, est donné dessous quand il diffère (plongée simple, sans
-    gaz de transit). Pressions restantes arrondies au bar inférieur, à l'affichage comme dans les comparaisons (`barLeft`).
+    gas en quittant le fond (et en surface, paliers compris, sans gaz de déco). Avec un gaz de déco, la remontée peut ensuite
+    l'entamer : la pression au changement de gaz est donnée à part. Pressions restantes arrondies au bar inférieur, à
+    l'affichage comme dans les comparaisons (`barLeft`).
   - **Eau salée ou douce** (sous le temps fond, salée par défaut) : constante `EAU` d'`index.html`, 0,1 bar/m en mer (1 bar
     pour 10 m, soit 1,02 kg/L comme la norme EN 13319) et 0,0980665 bar/m en eau douce (1 kg/L). Le choix s'applique à tous
     les calculs du planificateur, MOD des gaz de déco comprise. L'ordinateur de plongée doit être réglé sur la même eau : réglé

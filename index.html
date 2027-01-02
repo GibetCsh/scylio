@@ -1691,13 +1691,15 @@ function gasTable(r,v,bottom,deco,side,warns,opts){
  const atTurn=barLeft(bottom,fond),endB=barLeft(bottom,use.get(bottom));
  // avec un gaz de déco, c'est en quittant le fond que le bloc doit contenir le minimum gas : la remontée peut ensuite l'entamer
  const lowB=(deco.length?atTurn:endB)<mgL;
+ // où le bloc fond cesse de servir : au premier changement de gaz de la remontée, sinon en surface
+ const endAt=x=>x.switches.length?`à ${x.switches[0].depth} m, au changement de gaz`:'en surface';
  for(const g of [bottom,...side]){
   const need=use.get(g)||0;if(g!==bottom&&!need)continue;
   const left=barLeft(g,need);
   const short=left<0,third=g!==bottom&&left<g.pres/3;
   if(short)warns.unshift(`${gasName(g)} : il manque ${Math.ceil(need-g.vol*g.pres)} L (${-left} bar) dans le bloc de ${tl[g.vol]||g.vol+' L'}.`);
   else if(third)warns.push(`${gasName(g)} : il ne reste que ${left} bar en fin de plongée, sous le tiers de réserve.`);
-  rows+=`<tr><td>${gasTag(g)}<br><small>${tl[g.vol]||g.vol+' L'} · ${fr(g.pres)} bar</small></td><td class="t">${fr(Math.ceil(need))} L</td><td>${fr(g.pres-left)} bar</td><td class="${short||(g===bottom&&lowB)?'bad':third?'warn':''}">${short?'manque':fr(left)+' bar'}</td></tr>`;
+  rows+=`<tr><td>${gasTag(g)}<br><small>${tl[g.vol]||g.vol+' L'} · ${fr(g.pres)} bar</small></td><td class="t">${fr(Math.ceil(need))} L</td><td>${fr(g.pres-left)} bar</td><td class="${short||(g===bottom&&lowB)?'bad':third?'warn':''}">${short?'manque':fr(left)+' bar'}${g===bottom?`<br><small>${r.switches.length?`à ${r.switches[0].depth} m`:'en surface'}</small>`:''}</td></tr>`;
  }
  const frac={tout:1,moitie:1/2,tiers:1/3}[v.strat]||1,stratL={tout:'tout le gaz utilisable',moitie:'moitié',tiers:'tiers'}[v.strat]||'tout le gaz utilisable';
  const turn=Math.ceil((bottom.pres-(bottom.pres-mgBar)*frac)/5)*5;
@@ -1717,9 +1719,8 @@ function gasTable(r,v,bottom,deco,side,warns,opts){
   const run=t=>{const x=planDive(withLast(opts,t));if(x.error)return null;const g=gasUse(x,v,bottom);return {x,fond:g.fond,all:g.use.get(bottom)||0,use:g.use}};
   const okBase=u=>u&&[bottom,...side].every(gs=>barLeft(gs,u.use.get(gs))>=0);
   const okPrev=lvG.slice(0,-1).every(x=>x.ok); // niveaux précédents quittés au-dessus de leur minimum gas
-  // plus : litres ajoutés, pour le même calcul fait à la main (voir flat)
-  const okLeave=(t,plus=0)=>{const u=run(t);return okPrev&&okBase(u)&&pB(u.fond+plus)>=mgL};
-  const okStops=(t,plus=0)=>{const u=run(t);return okPrev&&okBase(u)&&pB(u.all+plus)>=mgL};
+  const okLeave=t=>{const u=run(t);return okPrev&&okBase(u)&&pB(u.fond)>=mgL};
+  const okStops=t=>{const u=run(t);return okPrev&&okBase(u)&&pB(u.all)>=mgL};
   const search=ok=>{
    // multi-niveaux : prolonger un niveau peu profond peut réduire les paliers, la condition n'est pas monotone :
    // on essaie chaque minute tant que le bloc fond tient le minimum gas en quittant le dernier niveau
@@ -1727,27 +1728,23 @@ function gasTable(r,v,bottom,deco,side,warns,opts){
    const td=v.depth/v.desc;let lo=Math.floor(td)+1,hi=300,tm=0;
    if(ok(lo)){tm=lo;while(lo<hi){const m=Math.ceil((lo+hi)/2);if(ok(m)){lo=m;tm=m}else hi=m-1}}return tm};
   const fm=t=>t>=300?'300+':t;
-  // calcul habituel à la main : tout le temps fond compté à la profondeur max. Le plan, lui, compte la descente à sa profondeur
-  // moyenne ; l'écart (en litres) ne dépend pas du temps fond. Les deux résultats sont donnés quand ils diffèrent
-  const sb=v.sacb*v.wf,td=v.depth/v.desc,hand=!v.multi&&!v.tr,gap=sb*td*(P(v.depth)-P(0))/2;
-  const flat=(...L)=>{
-   if(!hand)return '';
-   const T=L.map(([ok])=>search(t=>ok(t,gap)));
-   return T.every((t,i)=>t===L[i][1])?'':`<div style="margin-top:6px">Descente comprise : ${fr(td,1)} min, comptée à sa profondeur moyenne. Si tu comptes tout à ${frD(v.depth)} m : ${T.map((t,i)=>(t>0?`${fm(t)} min`:'impossible')+(L[i][2]||'')).join(', ')}.</div>`};
+  const sb=v.sacb*v.wf,td=v.depth/v.desc;
+  // avec gaz de déco : les deux pressions du bloc fond à cette durée, en quittant le fond puis à la fin de son utilisation
+  const leave=t=>{const u=run(t);return u?`À ${fm(t)} min, tu quittes le ${v.multi?'dernier niveau':'fond'} à ${pB(u.fond)} bar, pour un minimum gas de ${mgL} bar. Il reste ${pB(u.all)} bar ${endAt(u.x)}.`:''};
   const det=(t,stops)=>{const u=run(t);if(!u)return '';const asc=u.all-u.fond;
    return `<p><b>${stops?'En comptant les paliers':deco.length?'Décollage au minimum gas':'Sans compter les paliers'}</b> : ${fm(t)} min ${v.multi?'au dernier niveau':'de temps fond'}${u.x.ndl?' (sans palier obligatoire)':`, ${u.x.stops.reduce((a,s)=>a+s.time,0)} min de paliers`}<br>
-${hand?`Descente : ${frD(sb)} L/min × ${fr(td,1)} min × ${fr((P(0)+P(v.depth))/2,2)} bar = ${fr(Math.round(sb*td*(P(0)+P(v.depth))/2))} L ; fond : ${frD(sb)} L/min × ${fr(t-td,1)} min × ${fr(P(v.depth),2)} bar = ${fr(Math.round(sb*(t-td)*P(v.depth)))} L<br>
+${!v.multi&&!v.tr?`Descente : ${frD(sb)} L/min × ${fr(td,1)} min × ${fr((P(0)+P(v.depth))/2,2)} bar = ${fr(Math.round(sb*td*(P(0)+P(v.depth))/2))} L ; fond : ${frD(sb)} L/min × ${fr(t-td,1)} min × ${fr(P(v.depth),2)} bar = ${fr(Math.round(sb*(t-td)*P(v.depth)))} L<br>
 `:''}${v.multi?'Descente, niveaux et trajets':'Descente + fond'}${v.tr?' au mélange fond':''} : ${fr(Math.ceil(u.fond))} L = ${fr(bottom.pres-pB(u.fond))} bar → ${fr(pB(u.fond))} bar en quittant le fond${stops?'':` (≥ ${mgL} bar de minimum gas${v.multi?' du dernier niveau':''})`}<br>
 ${deco.length?`Remontée au gaz fond jusqu'au changement de gaz`:`Remontée + paliers${v.tr?' au mélange fond':''}`} : ${fr(Math.ceil(asc))} L = ${fr(pB(u.fond)-pB(u.all))} bar → ${fr(pB(u.all))} bar ${deco.length?'au changement de gaz':'en surface'}${stops?` (≥ ${mgL} bar de minimum gas${v.multi?' du dernier niveau':''})`:''}<br>
 Une minute de plus ne respecte plus la condition.</p>`};
   const tL=search(okLeave),tmL=v.multi?`Durée max du dernier niveau (${frD(v.lastD)} m) selon le gaz`:'Temps fond max selon le gaz',tmN=v.multi?'Gaz insuffisant pour ces niveaux':'Gaz insuffisant pour cette profondeur';
   if(deco.length){
-   $('p-tmax').innerHTML=tL<=0?`${tmN} avec ces blocs.`:`<span>${tmL}</span><div class="tmx"><div><b>${fm(tL)} min</b></div></div>${v.multi?'Fin du dernier niveau à son':'Remontée au'} minimum gas de ${mgL} bar ; chaque bloc de déco suffit pour les paliers.${flat([okLeave,tL])}`;
+   $('p-tmax').innerHTML=tL<=0?`${tmN} avec ces blocs.`:`<span>${tmL}</span><div class="tmx"><div><b>${fm(tL)} min</b></div></div>${leave(tL)} Chaque bloc de déco suffit pour les paliers.`;
    $('p-tmax').classList.toggle('over',!okLeave(v.lastT));
    if(tL>0)tmaxD=`<p><b>${v.multi?'Durée max du dernier niveau':'Temps fond max'}</b> : plus long temps ${v.multi?'au dernier niveau, les autres étant inchangés':'fond'} (plan complet recalculé minute par minute, déco comprise) pour lequel le bloc fond contient encore le minimum gas en quittant le fond, et chaque bloc de déco couvre sa part de remontée et de paliers.</p>`+det(tL,false);
   }else{
    const tS=search(okStops);
-   $('p-tmax').innerHTML=tL<=0?`${tmN} avec ${side.length?'ces blocs':'ce bloc'}.`:`<span>${tmL}</span><div class="tmx"><div><b>${fm(tS)} min</b>paliers compris</div><div><b>${fm(tL)} min</b>sans les paliers</div></div>Pour garder le minimum gas de ${mgL} bar en surface, ou seulement en quittant le fond.${flat([okStops,tS,' paliers compris'],[okLeave,tL,' sans les paliers'])}`;
+   $('p-tmax').innerHTML=tL<=0?`${tmN} avec ${side.length?'ces blocs':'ce bloc'}.`:`<span>${tmL}</span><div class="tmx"><div><b>${fm(tS)} min</b>paliers compris</div><div><b>${fm(tL)} min</b>sans les paliers</div></div>Pour garder le minimum gas de ${mgL} bar en surface, ou seulement en quittant le fond.`;
    $('p-tmax').classList.toggle('over',!okStops(v.lastT));
    if(tL>0)tmaxD=`<p><b>${v.multi?'Durée max du dernier niveau':'Temps fond max'}</b> : plus long temps ${v.multi?'au dernier niveau, les autres étant inchangés':'fond'} (plan complet recalculé minute par minute, paliers compris) pour chaque condition, sans bloc de déco.</p>`+(tS>0?det(tS,true):'<p><b>En comptant les paliers</b> : impossible avec ce bloc.</p>')+det(tL,false);
   }}
