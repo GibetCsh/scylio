@@ -51,6 +51,12 @@ dans Safari, puis Partager > « Sur l'écran d'accueil » (sur Android : Chrome,
     bas) est refusé et le plan s'arrête au niveau précédent ; un niveau incomplet est ignoré. C'est signalé en tête des résultats. PPO2, END et densité au niveau le plus profond. Minimum gas donné au niveau le
     plus profond et pour chaque niveau (tableau reste / minimum gas / marge dans Gaz). La durée max selon le gaz et la limite
     sans palier portent sur le dernier niveau.
+  - **Plongée successive** (interrupteur sous l'eau) : tient compte de la plongée précédente et de l'intervalle en surface (5 min à
+    48 h). Deux sources : **Mon carnet** (la dernière plongée, ou une autre ; profil réel et changements de gaz, avec les
+    plongées des 48 h d'avant) ou **Un plan** (bouton « Planifier la plongée suivante » sous chaque plan, autant de fois que
+    voulu ; « Changer » rouvre les réglages de la plongée précédente). Les résultats disent ce que la plongée précédente coûte en
+    paliers, ou de combien elle réduit la limite sans palier, et la part de CNS et d'OTU qui reste. Le modèle ne compte que le
+    gaz dissous, pas les bulles : l'effet devient presque nul après 3 ou 4 h, contrairement aux tables MN90.
 - **Triangle de Dalton** : MOD, best mix (nitrox ou trimix selon l'END) et PPO2.
 - **Calculateur de SAC** : consommation en surface à partir des pressions, du bloc, du temps et de la profondeur
   moyenne ; le résultat peut alimenter le planificateur.

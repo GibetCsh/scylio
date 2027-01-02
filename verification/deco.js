@@ -13,8 +13,8 @@ function planDive(o){
  const P=d=>o.surf+d*o.barPerM;
  const ascS=o.ascStops||o.asc; // vitesse fond -> 1er palier : o.asc ; entre paliers et vers la surface : ascS
  let inDeco=false;
- // tissus : [pN2[], pHe[]]
- let n2=Array(16).fill(0.7902*(o.surf-PWV)),he=Array(16).fill(0);
+ // tissus : [pN2[], pHe[]], saturés à l'air en surface, ou tels que laissés par la plongée précédente (o.start, voir satur)
+ let [n2,he]=o.start?o.start.map(x=>x.slice()):[Array(16).fill(0.7902*(o.surf-PWV)),Array(16).fill(0)];
  // Schreiner : profondeur d0 -> d1 en t minutes (t>0), gaz g
  function load(T,d0,d1,t,g){
   const fN=1-g.o2-g.he,fH=g.he,p0=P(d0)-PWV,rate=(P(d1)-P(d0))/t;
@@ -139,4 +139,17 @@ function planDive(o){
  }
  return {ndl:false,stops,switches,segs,levels,bt,runtime:rt,tts:rt-bt,firstStop:first};
 }
-if(typeof module!=='undefined') module.exports={planDive,ZHL16C};
+// tissus [pN2[], pHe[]] après une suite de segments {g, d0, d1, t}, à partir des tissus T (par défaut saturés à l'air en surface)
+function satur(segs,surf,bpm,T){
+ const M=ZHL16C,W=0.0627,X=T?T.map(x=>x.slice()):[Array(16).fill(0.7902*(surf-W)),Array(16).fill(0)];
+ for(const s of segs){
+  if(!(s.t>0))continue;
+  const p=surf+s.d0*bpm-W,r=(s.d1-s.d0)*bpm/s.t,f=[1-s.g.o2-s.g.he,s.g.he];
+  [M.n2t,M.het].forEach((H,j)=>{for(let i=0;i<16;i++){
+   const k=Math.LN2/H[i],a=f[j]*p,b=f[j]*r;
+   X[j][i]=a+b*(s.t-1/k)-(a-X[j][i]-b/k)*Math.exp(-k*s.t);
+  }});
+ }
+ return X;
+}
+if(typeof module!=='undefined') module.exports={planDive,satur,ZHL16C};

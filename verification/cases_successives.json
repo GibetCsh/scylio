@@ -1,0 +1,10 @@
+[
+ {"name":"air 40m 25min, 1h30, air 30m 30min GF70/85","gf":[70,85],"dives":[{"depth":40,"time":25,"bottom":[21,0],"deco":[]},{"gap":90,"depth":30,"time":30,"bottom":[21,0],"deco":[]}]},
+ {"name":"air 45m 25min +EAN50, 1h, air 30m 30min GF70/85","gf":[70,85],"dives":[{"depth":45,"time":25,"bottom":[21,0],"deco":[[50,0,21]]},{"gap":60,"depth":30,"time":30,"bottom":[21,0],"deco":[]}]},
+ {"name":"air 45m 25min, 3h, air 40m 25min +EAN50 GF30/85","gf":[30,85],"dives":[{"depth":45,"time":25,"bottom":[21,0],"deco":[]},{"gap":180,"depth":40,"time":25,"bottom":[21,0],"deco":[[50,0,21]]}]},
+ {"name":"Tx18/45 60m 25min +EAN50 +O2, 2h, air 35m 30min GF50/80","gf":[50,80],"dives":[{"depth":60,"time":25,"bottom":[18,45],"deco":[[50,0,21],[100,0,6]]},{"gap":120,"depth":35,"time":30,"bottom":[21,0],"deco":[]}]},
+ {"name":"Tx21/35 48m 30min +EAN50, 1h30, Tx18/45 60m 20min +EAN50 +O2 GF50/80","gf":[50,80],"dives":[{"depth":48,"time":30,"bottom":[21,35],"deco":[[50,0,21]]},{"gap":90,"depth":60,"time":20,"bottom":[18,45],"deco":[[50,0,21],[100,0,6]]}]},
+ {"name":"EAN32 33m 35min, 45 min, EAN32 30m 40min GF85/85","gf":[85,85],"dives":[{"depth":33,"time":35,"bottom":[32,0],"deco":[]},{"gap":45,"depth":30,"time":40,"bottom":[32,0],"deco":[]}]},
+ {"name":"3 plongees air 40m 20min, 1h30, 35m 25min, 2h, 30m 35min GF70/85","gf":[70,85],"dives":[{"depth":40,"time":20,"bottom":[21,0],"deco":[]},{"gap":90,"depth":35,"time":25,"bottom":[21,0],"deco":[]},{"gap":120,"depth":30,"time":35,"bottom":[21,0],"deco":[]}]},
+ {"name":"air 42m 30min, 15 min, air 30m 25min GF70/80","gf":[70,80],"dives":[{"depth":42,"time":30,"bottom":[21,0],"deco":[]},{"gap":15,"depth":30,"time":25,"bottom":[21,0],"deco":[]}]}
+]
