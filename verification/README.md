@@ -29,7 +29,7 @@ Gaz de transit : DecoTengu le respire de la surface à la profondeur de passage 
 Quand aucun gaz de déco ne prend le relais plus bas, il est ajouté comme gaz de remontée à la même profondeur (`retake`).
 
     v/bin/python -O dt_transit.py > dt_transit.json
-    node cmp_transit.js    # 8 cas sur 8 identiques
+    node cmp_transit.js    # 10 cas sur 10 identiques (dont 2 où le transit est perdu au fond, `lost`)
 
 Même comparaison sur 300 plongées tirées au hasard (40 à 100 m, 10 à 16 % d'O2) le 02/01/2027 : 300 identiques. Sans gaz de
 transit, le moteur donne exactement les mêmes plans qu'avant son ajout (3 000 plongées au hasard). Sur 4 745 autres plans au
@@ -46,6 +46,10 @@ Même comparaison sur 300 suites de 2 ou 3 plongées tirées au hasard (24 à 62
 12 h d'intervalle) le 02/01/2027 : 299 identiques, la dernière n'est pas calculable par DecoTengu. Sans plongée précédente, le
 moteur donne exactement les mêmes plans qu'avant (3 000 plongées au hasard). Fichiers non conservés
 (`dt_successives.py cas.json`, `cmp_successives.js cas.json reference.json` pour refaire l'essai).
+
+Plans de secours (« Et si… ») : sur 220 plongées tirées au hasard le 02/01/2027 (simples et multi-niveaux, 0 à 2 gaz de déco, eau
+salée et douce), chaque colonne du tableau est comparée au planificateur réglé à la main sur la même variante (3 m de plus, 5 min de
+plus, gaz de déco retiré) : paliers, DTR, durée et pressions restantes identiques dans les 808 comparaisons.
 
 Contrôle supplémentaire contre le test de référence de Subsurface (79 m, 30 min, Tx 15/45, EAN36 + O2, GF 100/100,
 dernier palier 6 m) : 111 min de durée totale ici contre 109 min attendues par Subsurface.

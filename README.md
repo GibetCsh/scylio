@@ -25,7 +25,7 @@ dans Safari, puis Partager > « Sur l'écran d'accueil » (sur Android : Chrome,
 
 - **Planificateur déco** : Bühlmann ZH-L16C avec gradient factors (70/85 par défaut, n'importe quel couple saisi
   librement ou raccourcis 70/80, 70/85, 80/80, 85/85), nitrox ou trimix, jusqu'à deux gaz
-  de déco, gaz de transit si le mélange fond l'exige, plongée simple ou multi-niveaux, profil de la plongée (une couleur par gaz, valeurs au toucher), gestion du gaz (turn pressure, minimum gas, temps fond max), CNS et OTU. Aide à la planification seulement :
+  de déco, gaz de transit si le mélange fond l'exige, plongée simple ou multi-niveaux, profil de la plongée (une couleur par gaz, valeurs au toucher), gestion du gaz (turn pressure, minimum gas, temps fond max), plans de secours, CNS et OTU. Aide à la planification seulement :
   ne remplace ni un ordinateur ni une formation.
   - **Eau salée ou douce** (sous le temps fond, salée par défaut) : constante `EAU` d'`index.html`, 0,1 bar/m en mer (1 bar
     pour 10 m, soit 1,02 kg/L comme la norme EN 13319) et 0,0980665 bar/m en eau douce (1 kg/L). Le choix s'applique à tous
@@ -38,6 +38,13 @@ dans Safari, puis Partager > « Sur l'écran d'accueil » (sur Android : Chrome,
     modifiable mais jamais au-dessus de la profondeur où il donne 0,18 bar. À la remontée, le transit est repris à la même
     profondeur si aucun gaz de déco n'a pris le relais plus bas ; il compte alors comme premier changement de gaz pour le
     minimum gas. Changements instantanés. Constantes `HYPO` et `NORMO`, option `travel` de `planDive`.
+  - **Plans de secours** (encart repliable « Et si… » sous les tableaux, fonction `whatIf`) : le plan complet est recalculé avec
+    3 m de plus, avec 5 min de plus, puis sans chacun des gaz utilisés à la remontée (perdu au fond, paliers refaits avec les
+    gaz qui restent). Une colonne par variante : durée et heure de sortie de chaque palier, DTR, durée totale, pression restante.
+    En multi-niveaux, les 3 m et les 5 min s'ajoutent au niveau le plus profond. Rouge : bloc vide avant la fin, niveau au-dessus
+    du plafond de déco, ou plus rien de respirable près de la surface (transit perdu, option `travel.back` de `planDive`).
+    Orange : fond quitté sous le minimum gas de la variante, ou PPO2 au-dessus de l'alerte à 3 m de plus. Replié, l'encart montre
+    l'alerte la plus grave. Un gaz perdu en même temps qu'une panne d'air du binôme n'est pas calculé.
   - **Multi niveaux** (interrupteur au-dessus de la profondeur) : jusqu'à 8 niveaux (profondeur + durée). Durée du
     niveau 1 descente incluse ; pour les suivants, le trajet est calculé et ajouté. Paliers, gaz, CNS et OTU sont
     calculés sur tout le profil, au mélange fond jusqu'à la remontée finale. Un niveau au-dessus du plafond de déco (GF
