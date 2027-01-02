@@ -25,12 +25,18 @@ dans Safari, puis Partager > « Sur l'écran d'accueil » (sur Android : Chrome,
 
 - **Planificateur déco** : Bühlmann ZH-L16C avec gradient factors (70/85 par défaut, n'importe quel couple saisi
   librement ou raccourcis 70/80, 70/85, 80/80, 85/85), nitrox ou trimix, jusqu'à deux gaz
-  de déco, gaz de transit si le mélange fond l'exige, plongée simple ou multi-niveaux, profil de la plongée (une couleur par gaz, valeurs au toucher), gestion du gaz (turn pressure, minimum gas, temps fond max), plans de secours, CNS et OTU. Aide à la planification seulement :
+  de déco, gaz de transit si le mélange fond l'exige, plongée simple ou multi-niveaux, profil de la plongée (une couleur par gaz, valeurs au toucher), gestion du gaz (turn pressure, minimum gas, temps fond max), plans de secours, GF de sortie, CNS et OTU. Aide à la planification seulement :
   ne remplace ni un ordinateur ni une formation.
   - **Temps fond max selon le gaz** : plus long temps fond, descente comprise, pour lequel le bloc fond contient encore le minimum
     gas en quittant le fond (et en surface, paliers compris, sans gaz de déco). Avec un gaz de déco, la remontée peut ensuite
     l'entamer : la pression au changement de gaz est donnée à part. Pressions restantes arrondies au bar inférieur, à
     l'affichage comme dans les comparaisons (`barLeft`).
+  - **GF de sortie** (bandeau de résultats et encart sous les paliers, fonctions `gfSurf` et `gfSec`) : GF réellement atteint en
+    arrivant en surface par le compartiment le plus chargé, soit (tension − pression de surface) / (M-value − pression de
+    surface). À ne pas confondre avec le GF haut, qui est la limite réglée : il est en général un peu en dessous, car les paliers
+    sont arrondis à la minute supérieure et la désaturation continue pendant la fin de la remontée. L'encart donne aussi sa
+    valeur avec 3, 5 ou 10 min de plus au dernier palier, ou avec un palier de sécurité de 3 ou 5 min à 5 m si aucun palier
+    n'est obligatoire ; en rouge si un bloc est trop petit pour rester aussi longtemps.
   - **Eau salée ou douce** (sous le temps fond, salée par défaut) : constante `EAU` d'`index.html`, 0,1 bar/m en mer (1 bar
     pour 10 m, soit 1,02 kg/L comme la norme EN 13319) et 0,0980665 bar/m en eau douce (1 kg/L). Le choix s'applique à tous
     les calculs du planificateur, MOD des gaz de déco comprise. L'ordinateur de plongée doit être réglé sur la même eau : réglé
