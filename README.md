@@ -19,18 +19,25 @@ dans Safari, puis Partager > « Sur l'écran d'accueil » (sur Android : Chrome,
 - Tuiles de l'accueil : dernier état de chaque outil (dernier plan et son profil, Dalton, SAC, dernière plongée du carnet,
   lieu, avancement de la check list).
 - Couleurs et tailles : variables CSS en tête d'`index.html` (`:root`). Graphiques dessinés en SVG à la largeur réelle.
-- Une couleur fixe par gaz du planificateur (fond, déco 1, déco 2 : constante `GCOL`), lisible par les daltoniens.
+- Une couleur fixe par gaz du planificateur (fond, déco 1, déco 2, bloc de transit : constante `GCOL`), lisible par les daltoniens.
 
 ## Outils du menu d'accueil
 
 - **Planificateur déco** : Bühlmann ZH-L16C avec gradient factors (70/85 par défaut, n'importe quel couple saisi
   librement ou raccourcis 70/80, 70/85, 80/80, 85/85), nitrox ou trimix, jusqu'à deux gaz
-  de déco, plongée simple ou multi-niveaux, profil de la plongée (une couleur par gaz, valeurs au toucher), gestion du gaz (turn pressure, minimum gas, temps fond max), CNS et OTU. Aide à la planification seulement :
+  de déco, gaz de transit si le mélange fond l'exige, plongée simple ou multi-niveaux, profil de la plongée (une couleur par gaz, valeurs au toucher), gestion du gaz (turn pressure, minimum gas, temps fond max), CNS et OTU. Aide à la planification seulement :
   ne remplace ni un ordinateur ni une formation.
   - **Eau salée ou douce** (sous le temps fond, salée par défaut) : constante `EAU` d'`index.html`, 0,1 bar/m en mer (1 bar
     pour 10 m, soit 1,02 kg/L comme la norme EN 13319) et 0,0980665 bar/m en eau douce (1 kg/L). Le choix s'applique à tous
     les calculs du planificateur, MOD des gaz de déco comprise. L'ordinateur de plongée doit être réglé sur la même eau : réglé
     en eau salée, ses mètres correspondent au calcul « Salée », même en lac. Dalton, SAC et carnet restent à 1 bar pour 10 m.
+  - **Gaz de transit** (panneau visible seulement si le mélange fond donne moins de 0,18 bar d'O2 en surface) : gaz respiré de
+    la surface à la profondeur de passage, puis mélange fond. Par défaut, le gaz de déco embarqué le moins riche dont la PPO2
+    au passage reste sous l'alerte fond ; sinon un bloc à part (mélange, volume et pression à saisir). Passage automatique au
+    premier multiple de 3 m où le mélange fond donne au moins 0,21 bar d'O2 (6 m pour un Tx 15/55, 12 m pour un Tx 10/70),
+    modifiable mais jamais au-dessus de la profondeur où il donne 0,18 bar. À la remontée, le transit est repris à la même
+    profondeur si aucun gaz de déco n'a pris le relais plus bas ; il compte alors comme premier changement de gaz pour le
+    minimum gas. Changements instantanés. Constantes `HYPO` et `NORMO`, option `travel` de `planDive`.
   - **Multi niveaux** (interrupteur au-dessus de la profondeur) : jusqu'à 8 niveaux (profondeur + durée). Durée du
     niveau 1 descente incluse ; pour les suivants, le trajet est calculé et ajouté. Paliers, gaz, CNS et OTU sont
     calculés sur tout le profil, au mélange fond jusqu'à la remontée finale. Un niveau au-dessus du plafond de déco (GF
@@ -115,4 +122,4 @@ réglages du téléphone, mais garde un carnet déjà relié.
 | `icons/` | icônes iPhone et Android (`icon-maskable-512.png` : roussette réduite pour les masques ronds d'Android), favicon |
 | `lib/` | bibliothèques embarquées (isomorphic-git, Leaflet), licences et reconstruction dans `lib/README.md` |
 | `relais/` | relais Cloudflare du carnet et son guide de déploiement |
-| `verification/` | comparaison du moteur de déco avec DecoTengu (plongée simple et multi-niveaux) et Subsurface |
+| `verification/` | comparaison du moteur de déco avec DecoTengu (plongée simple, multi-niveaux et gaz de transit) et Subsurface |
