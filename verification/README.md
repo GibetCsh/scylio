@@ -25,6 +25,17 @@ Même comparaison sur 400 profils tirés au hasard (2 à 5 niveaux, air, nitrox,
 399 identiques, dont 60 refus ; le dernier n'est pas calculable par DecoTengu. Fichiers non conservés
 (`dt_multi.py cas.json`, `cmp_multi.js cas.json reference.json` pour refaire l'essai).
 
+Gaz de transit : DecoTengu le respire de la surface à la profondeur de passage (`travel=True`), puis prend le mélange fond.
+Quand aucun gaz de déco ne prend le relais plus bas, il est ajouté comme gaz de remontée à la même profondeur (`retake`).
+
+    v/bin/python -O dt_transit.py > dt_transit.json
+    node cmp_transit.js    # 8 cas sur 8 identiques
+
+Même comparaison sur 300 plongées tirées au hasard (40 à 100 m, 10 à 16 % d'O2) le 02/01/2027 : 300 identiques. Sans gaz de
+transit, le moteur donne exactement les mêmes plans qu'avant son ajout (3 000 plongées au hasard). Sur 4 745 autres plans au
+hasard avec transit (simples, multi-niveaux, sans palier, dernier palier à 6 m), aucun gaz n'est respiré sous 0,18 bar d'O2.
+Fichiers de ces essais non conservés (`dt_transit.py cas.json`, `cmp_transit.js cas.json reference.json` pour refaire le premier).
+
 Contrôle supplémentaire contre le test de référence de Subsurface (79 m, 30 min, Tx 15/45, EAN36 + O2, GF 100/100,
 dernier palier 6 m) : 111 min de durée totale ici contre 109 min attendues par Subsurface.
 
