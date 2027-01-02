@@ -1761,8 +1761,9 @@ ${fr(Math.ceil(mg))} L / ${TL[bottom.vol]||bottom.vol+' L'} (${bottom.vol} L) = 
  // moment où la turn pressure est atteinte : conso fond cumulée depuis le début de la plongée (descente comprise)
  let tTurn=null;
  if(frac<1){const need=(bottom.pres-turn)*bottom.vol;let acc=0,t=0;
-  for(const s of r.segs){if(s.ph!=='fond')break;const rate=s.g===bottom?v.sacb*v.wf*(P(s.d0)+P(s.d1))/2:0;
-   if(rate&&acc+rate*s.t>=need){tTurn=t+(need-acc)/rate;break}acc+=rate*s.t;t+=s.t}
+  for(const s of r.segs){if(s.ph!=='fond')break;const sb=s.g===bottom?v.sacb*v.wf:0,p0=P(s.d0),p1=P(s.d1),l=sb*(p0+p1)/2*s.t;
+   // pendant un trajet la conso varie avec la pression : p0·x + (p1 − p0)·x² / 2t = q
+   if(sb&&acc+l>=need){const q=(need-acc)/sb;tTurn=t+2*q/(p0+Math.sqrt(p0*p0+2*(p1-p0)/s.t*q));break}acc+=l;t+=s.t}
   if(tTurn===null)tTurn=t+(need-acc)/(v.sacb*v.wf*P(v.lastD));
   tTurn=Math.floor(tTurn);
   k.push(`<div class="kpi"><small>Turn pressure</small><b class="tp">${turn}<i>bar</i><i class="tt">vers ${tTurn} min</i></b></div>`);}
