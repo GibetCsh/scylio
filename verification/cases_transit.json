@@ -6,5 +6,7 @@
  {"name":"Tx15/55 60m 20min GF50/80, transit EAN32 a 6 m, sans deco","depth":60,"time":20,"bottom":[15,55],"travel":[32,0,6],"deco":[],"gf":[50,80],"retake":true},
  {"name":"Tx12/60 75m 20min GF30/85, transit air a 9 m, O2 a 6 m","depth":75,"time":20,"bottom":[12,60],"travel":[21,0,9],"deco":[[100,0,6]],"gf":[30,85],"retake":true},
  {"name":"Tx10/50 60m 25min GF40/85, transit EAN32 a 12 m, sans deco","depth":60,"time":25,"bottom":[10,50],"travel":[32,0,12],"deco":[],"gf":[40,85],"retake":true},
- {"name":"Tx15/55 65m 30min GF80/80, transit EAN32 a 30 m, EAN50","depth":65,"time":30,"bottom":[15,55],"travel":[32,0,30],"deco":[[50,0,21]],"gf":[80,80],"retake":true}
+ {"name":"Tx15/55 65m 30min GF80/80, transit EAN32 a 30 m, EAN50","depth":65,"time":30,"bottom":[15,55],"travel":[32,0,30],"deco":[[50,0,21]],"gf":[80,80],"retake":true},
+ {"name":"Tx15/55 70m 25min GF70/85, transit EAN50 perdu au fond, sans autre gaz","depth":70,"time":25,"bottom":[15,55],"travel":[50,0,6],"deco":[],"gf":[70,85],"lost":true},
+ {"name":"Tx10/70 100m 15min GF30/80, transit EAN50 perdu au fond, O2 a 6 m","depth":100,"time":15,"bottom":[10,70],"travel":[50,0,12],"deco":[[100,0,6]],"gf":[30,80],"lost":true}
 ]
