@@ -14,9 +14,18 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+/* Barlow, embarquée pour marcher sans réseau (fonts/, licence OFL) */
+@font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(fonts/barlow-400-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(fonts/barlow-500-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(fonts/barlow-500.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(fonts/barlow-600-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-600-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-700-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* ---------- base ----------
    Le fond va de la surface éclairée (haut de page) vers les profondeurs.
    Règle : ce qu'on saisit est dans un panneau sombre (--well), ce qui est calculé est posé directement sur l'eau.
@@ -571,7 +580,7 @@ main .cols>div:first-child>h2:first-child,main .cols>div>h2:first-child,main .co
 <a class="tile t-org" href="#sortie"><b>Organisation</b><span class="val tx" id="hm-sortie"></span><span class="ds">Météo et marées</span></a>
 <a class="tile t-check" href="#checklist"><b>Check lists</b><span class="val tx" id="hm-list"></span><span class="ds" id="hm-check"></span><div class="pb"><i id="hm-fill"></i></div></a>
 </nav>
-<p class="note">Tout reste enregistré sur cet appareil, même hors ligne une fois la page chargée.</p>
+<p class="note" id="hl">Tout reste enregistré sur cet appareil.</p>
 <details class="card fold" id="sv" style="margin-top:14px"><summary><b>Sauvegarde</b><span class="sum">Exporter ou importer tes données</span></summary><div class="fb">
 <p class="hint">Un fichier avec tes check lists, les réglages des outils et tes lieux. Il contient aussi l'e-mail du carnet, mais ni le mot de passe ni les plongées : après un import, relie ton carnet et il se recharge.</p>
 <button class="btn ok" id="sv-out">Exporter mes données</button>
@@ -1981,8 +1990,11 @@ function carnetOpen(){
 let libs=null;
 // lib/scylio-git.min.js : isomorphic-git 1.45.11 + lightning-fs 4.10.5 + buffer 6.0.3 (voir lib/README.md), chargé à la demande
 const loadLibs=()=>libs||(libs=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='lib/scylio-git.min.js';s.onload=()=>ok(window.ScylioGit);s.onerror=()=>{libs=null;ko(new Error('libs'))};document.head.appendChild(s)}));
+const CNB=['scylio-carnet','scylio-carnet-b'],cnBase=d=>d.base||CNB[0];
 async function cnPull(c,progress){
- const L=await loadLibs(),g=L.git,fs=new L.LightningFS('scylio-carnet',{wipe:true});let dir;
+ // copie git dans la base qui ne sert pas : si la synchro échoue (pas de réseau), les mesures déjà enregistrées restent lisibles
+ const base=cn&&cn.data&&cnBase(cn.data)===CNB[0]?CNB[1]:CNB[0];
+ const L=await loadLibs(),g=L.git,fs=new L.LightningFS(base,{wipe:true});let dir;
  const email=ssEmail(c.email),corsProxy=c.relais.replace(/\/+$/,'');
  // authentification envoyée d'emblée (sans attendre un 401), comme Subsurface : identifiant = e-mail
  const basic='Basic '+btoa(String.fromCharCode(...new TextEncoder().encode(email+':'+c.pw)));
@@ -2029,7 +2041,7 @@ async function cnPull(c,progress){
  const keys=Object.keys(files);let k=0;
  for(const p of keys){const {blob}=await g.readBlob({fs,dir,oid:files[p]});text[p]=td.decode(blob);if(progress&&++k%50===0)progress({phase:'Lecture',loaded:k,total:keys.length})}
  cnFs=fs;
- return {v:CNV,source:oid,dir,dives:ssDives(text,files)};
+ return {v:CNV,source:oid,dir,base,dives:ssDives(text,files)};
 }
 // même nettoyage que Subsurface (qthelper.cpp sanitize_email, e-mail en minuscules)
 const ssEmail=e=>String(e).trim().toLowerCase().replace(/[^a-z0-9@._+-]/g,'');
@@ -2042,11 +2054,11 @@ function cnErr(e){
  const m=String(e&&(e.code||e.message)||e);
  if(e&&e.message==='libs')return "Impossible de charger le module de synchro (connexion ?).";
  if(/NotFound|404/i.test(m))return `Aucun carnet trouvé sur ce compte Subsurface (${m}).`;
- if(!navigator.onLine)return 'Pas de connexion internet : carnet enregistré affiché.';
+ if(!navigator.onLine)return 'Pas de connexion internet'+(cn&&cn.data?' : carnet enregistré affiché.':'.');
  return 'La synchro a échoué ('+m+'). Vérifie l\'adresse du relais.';
 }
 async function cnSync(manual){
- if(cnBusy||!cn||!cn.pw)return;cnBusy=true;
+ if(cnBusy||!cn||!cn.pw||(!manual&&!navigator.onLine))return;cnBusy=true;
  const btn=$('cn-refresh');btn.textContent='Mise à jour…';btn.disabled=true;
  try{
   const r=await cnPull(cn,p=>{btn.textContent=`${p.phase==='Lecture'?'Lecture':'Téléchargement'}… ${p.total?Math.round(100*p.loaded/p.total)+' %':''}`});
@@ -2259,12 +2271,14 @@ $('cn-rows').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('tr[data-i]'))e.
 
 /* carte (Leaflet + OpenStreetMap, chargés à la demande) */
 let lf=null,cnMapObj=null,cnLayer=null;
+const sansFond=()=>navigator.onLine?'':' Hors ligne : le fond de carte peut manquer.';
 const loadLeaflet=()=>lf||(lf=new Promise((ok,ko)=>{
  const l=document.createElement('link');l.rel='stylesheet';l.href='lib/leaflet/leaflet.css';document.head.appendChild(l);
  const s=document.createElement('script');s.src='lib/leaflet/leaflet.js';s.onload=()=>ok(window.L);s.onerror=()=>{lf=null;ko(new Error('leaflet'))};document.head.appendChild(s)}));
 async function cnMap(){
  const ds=cnYearDives(),geo=ds.filter(d=>d.gps),miss=ds.length-geo.length;
  $('cn-maphint').textContent=geo.length?(miss?`${miss} plongée${miss>1?'s':''} sans coordonnées GPS dans Subsurface ne ${miss>1?'sont':'est'} pas sur la carte.`:''):'Aucune plongée avec des coordonnées GPS. Ajoute-les aux sites dans Subsurface.';
+ if(geo.length)$('cn-maphint').textContent+=sansFond();
  let L;try{L=await loadLeaflet()}catch(e){$('cn-maphint').textContent='Carte indisponible hors ligne.';return}
  if(!cnMapObj){
   cnMapObj=L.map('cn-map',{zoomControl:true,attributionControl:true,worldCopyJump:true});
@@ -2444,7 +2458,7 @@ function ssFull(text,dive){
 async function cnSamples(d){
  if(!d.dco||!cn||!cn.data||!cn.data.dir)return null;
  try{
-  const L=await loadLibs();cnFs=cnFs||new L.LightningFS('scylio-carnet');
+  const L=await loadLibs();cnFs=cnFs||new L.LightningFS(cnBase(cn.data));
   const {blob}=await L.git.readBlob({fs:cnFs,dir:cn.data.dir,oid:d.dco});
   return ssFull(new TextDecoder().decode(blob),d);
  }catch(e){return null}
@@ -2547,6 +2561,7 @@ const SO_A=[['ecmwf_ifs025','ECMWF','#338ced'],['gfs_seamless','GFS','#e76624'],
 const soSave=()=>store(SOKEY,so);
 let soData=null,soDay=null,soReq=0;
 function soOpen(){soChips();soPlace();if(so.place&&!soData)soFetch()}
+addEventListener('online',()=>{if(!$('v-sortie').hidden&&so.place&&!soData)soFetch()});
 function soChips(){
  const mk=(id,list,sel)=>{$(id).innerHTML=list.map(([k,l,c])=>`<button data-k="${k}" aria-pressed="${sel.includes(k)}"><i class="mdot" style="background:${c}"></i>${l}</button>`).join('')};
  mk('so-mw',SO_W,so.mw);mk('so-ma',SO_A,so.ma);
@@ -2597,6 +2612,7 @@ $('so-pick').addEventListener('click',e=>{
 let soMap=null,soMk=null,soPt=null;
 async function soMapInit(){
  let L;try{L=await loadLeaflet()}catch(e){$('so-maphint').textContent='Carte indisponible hors ligne.';return}
+ if(!soPt)$('so-maphint').textContent='Choisis un point sur la carte.'+sansFond();
  const c=so.place?[so.place.lat,so.place.lon]:[43.2,5.4];
  if(!soMap){
   soMap=L.map('so-map',{scrollWheelZoom:false}).setView(c,so.place?10:7);
@@ -2633,7 +2649,7 @@ async function soFetch(){
   ]);
   if(id!==soReq)return;
   soData={w,a,t,mw,ma};$('so-status').hidden=true;soRender();
- }catch(e){if(id===soReq)$('so-status').textContent=`Prévisions indisponibles (${e.message}). Vérifie la connexion.`}
+ }catch(e){if(id===soReq)$('so-status').textContent=navigator.onLine?`Prévisions indisponibles (${e.message}). Vérifie la connexion.`:"Hors ligne : les prévisions ont besoin d'internet."}
 }
 // valeur d'une variable pour un modèle (suffixe _modèle quand plusieurs modèles sont demandés)
 const soV=(h,v,m,n)=>h[v+'_'+m]||(n===1?h[v]:null)||[];
@@ -2799,6 +2815,15 @@ $('sv-yes').onclick=()=>{
  location.reload();
 };
 try{if(sessionStorage.getItem('scylio-import')){sessionStorage.removeItem('scylio-import');$('sv').open=true;svMsg('Sauvegarde importée. Si tu utilises le carnet, ouvre-le pour le relier.')}}catch(e){}
+
+/* ---------- sans réseau ----------
+   sw.js garde l'appli sur l'appareil ; « ready » n'arrive qu'une fois tous les fichiers enregistrés. */
+if('serviceWorker' in navigator&&/^http/.test(location.protocol)){
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+ navigator.serviceWorker.ready.then(()=>{$('hl').textContent="Tout reste enregistré sur cet appareil, et Scylio s'ouvre même sans réseau."});
+ // appli installée : demander au système de ne pas effacer les données pour faire de la place
+ if(matchMedia('(display-mode:standalone)').matches&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+}
 
 // le carnet est lu plus haut : le plan peut maintenant tenir compte de la plongée précédente
 suReady=true;if(ps.su.on)plan();
