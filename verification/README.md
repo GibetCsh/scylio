@@ -36,6 +36,17 @@ transit, le moteur donne exactement les mêmes plans qu'avant son ajout (3 000 p
 hasard avec transit (simples, multi-niveaux, sans palier, dernier palier à 6 m), aucun gaz n'est respiré sous 0,18 bar d'O2.
 Fichiers de ces essais non conservés (`dt_transit.py cas.json`, `cmp_transit.js cas.json reference.json` pour refaire le premier).
 
+Plongées successives : DecoTengu calcule chaque plongée en entier, ses tissus passent l'intervalle à l'air en surface, puis
+servent de départ à la suivante. De son côté, Scylio passe par `satur` (tissus après une suite de segments) et `start`.
+
+    v/bin/python -O dt_successives.py > dt_successives.json
+    node cmp_successives.js    # 8 cas sur 8 identiques (dont une suite de 3 plongées)
+
+Même comparaison sur 300 suites de 2 ou 3 plongées tirées au hasard (24 à 62 m, air, nitrox, trimix, 0 à 2 gaz de déco, 10 min à
+12 h d'intervalle) le 02/01/2027 : 299 identiques, la dernière n'est pas calculable par DecoTengu. Sans plongée précédente, le
+moteur donne exactement les mêmes plans qu'avant (3 000 plongées au hasard). Fichiers non conservés
+(`dt_successives.py cas.json`, `cmp_successives.js cas.json reference.json` pour refaire l'essai).
+
 Contrôle supplémentaire contre le test de référence de Subsurface (79 m, 30 min, Tx 15/45, EAN36 + O2, GF 100/100,
 dernier palier 6 m) : 111 min de durée totale ici contre 109 min attendues par Subsurface.
 

@@ -203,6 +203,22 @@ li.ei input{background:var(--fill);margin:3px 4px 3px 0}
 .stv input{width:60px;height:52px;padding:0;border:1.5px solid transparent;border-radius:var(--r2);background:none;color:var(--ink);font:700 36px/1 var(--cond);text-align:right}
 .stv input:focus{outline:none;border-color:var(--acc);background:var(--fill)}
 .stv em{width:29px;font:500 16px Barlow,sans-serif;font-style:normal;color:var(--soft)}
+/* plongée successive : la plongée précédente et l'intervalle en surface */
+#p-dive>.sw.suc{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+#su-box{margin-top:8px}
+.pvc,.pvi{width:100%;border:0;border-radius:var(--r2);color:var(--ink);font:500 15px/1.3 Barlow,sans-serif;text-align:left}
+.pvc{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:10px;padding:10px 12px;background:var(--fill)}
+.pvc b,.pvi b{display:block;font:600 17px/1.25 Barlow,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pvc small,.pvi small{display:block;font-size:15px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pvc em{font:600 15px Barlow,sans-serif;color:var(--acc)}
+.pvc svg{display:block;width:100%;height:auto}
+.pvi{display:block;min-height:56px;padding:7px 12px;background:none}
+.pvi[aria-pressed=true]{background:var(--fill2)}
+#su-list{margin-top:6px}#su-list .addi{padding:0 12px}
+#su-t{margin-top:12px}#su-t input{width:88px;text-align:center}
+.eff{margin-top:26px;color:var(--soft)}
+.eff b{display:block;font:700 29px/1.1 var(--cond);color:var(--ink);margin-bottom:6px;text-wrap:balance}
+.nxt{width:100%;margin-top:26px}
 .lvl{display:grid;grid-template-columns:20px minmax(0,1fr) minmax(0,1fr) 38px;gap:8px;align-items:center;margin-top:10px}
 .lvl>b{font:700 23px var(--cond);text-align:center}
 .lvh{font-size:15px;color:var(--soft);margin:6px 0 -6px}
@@ -437,7 +453,7 @@ table.so-t{font-size:16px;margin-top:0}table.so-t th,table.so-t td{padding:8px 4
 @media(max-width:899px){.cn-fiche .hero h1,.cn-back{display:none}.cn-fiche .dhd{margin-top:0}
 /* les résultats du plan sont des enfants directs de .cols : le bandeau peut coller en bas dès le haut des réglages */
 .p-res,#p-out{display:contents}}
-@media(max-width:374px){.kpis{gap:0 12px}.kpi b{font-size:31px}.kpi b i{font-size:17px}.t-plan .kpi b{font-size:25px}h1{font-size:36px}.home h1{font-size:58px}.tile .val{font-size:30px}.tile .val.tx{font-size:23px}.stl{gap:6px}.stl label,.stl>span{font-size:15px}.eau .chips{width:163px}#tr-src button{font-size:14px}.stp{gap:3px}.stp button{width:40px}.stv{gap:3px}.stv input{width:48px;font-size:30px}.stv em{width:26px;font-size:15px}#sa-det .kpi b{font-size:24px}#sa-det .kpi b i{font-size:14px;margin-left:2px}#sa-det{gap:0 8px}.ls tr{grid-template-columns:auto auto minmax(0,1fr) 52px 42px 36px;column-gap:6px}.tide b{font-size:24px}.so-tides{gap:0 8px}.big b{font-size:66px}
+@media(max-width:374px){.kpis{gap:0 12px}.kpi b{font-size:31px}.kpi b i{font-size:17px}.t-plan .kpi b{font-size:25px}h1{font-size:36px}.home h1{font-size:58px}.tile .val{font-size:30px}.tile .val.tx{font-size:23px}.stl{gap:6px}.stl label,.stl>span{font-size:15px}.eau .chips{width:163px}#tr-src button{font-size:14px}.stp{gap:3px}.stp button{width:40px}.stv{gap:3px}.stv input{width:48px;font-size:30px}#su-t input{width:72px}.pvc{grid-template-columns:52px minmax(0,1fr) auto;gap:10px}.pvc small,.pvi small{white-space:normal}.stv em{width:26px;font-size:15px}#sa-det .kpi b{font-size:24px}#sa-det .kpi b i{font-size:14px;margin-left:2px}#sa-det{gap:0 8px}.ls tr{grid-template-columns:auto auto minmax(0,1fr) 52px 42px 36px;column-gap:6px}.tide b{font-size:24px}.so-tides{gap:0 8px}.big b{font-size:66px}
 table.so-t{font-size:14px}table.so-t td small{font-size:12px}table.so-t th{font-size:13px}table.so-t th small{font-size:12px}table.so-t th,table.so-t td{padding-left:1px;padding-right:1px}}
 @media(hover:hover){
 .tile:hover,.btn:not(:disabled,.ok,.go,.quiet):hover,.chips button:not([aria-pressed=true]):hover,.lists button:not([aria-selected=true]):hover,.stp button:hover,.so-days button:not([aria-pressed=true]):hover{background:rgba(150,220,235,.24)}
@@ -593,6 +609,12 @@ main .cols>div:first-child>h2:first-child,main .cols>div>h2:first-child,main .co
 <p class="hint">Niveau 1 : durée depuis l'immersion, descente incluse. Niveaux suivants : temps passé au niveau, le trajet est calculé et ajouté. Tous les niveaux se font au mélange fond.</p></div>
 <div class="stl eau"><span id="p-eau-l">Eau</span><input type="hidden" id="p-eau"><div class="chips pick even" id="eau-chips" role="group" aria-labelledby="p-eau-l"><button type="button" data-w="mer">Salée</button><button type="button" data-w="douce">Douce</button></div></div>
 <p class="hint" id="p-eau-h" hidden>Règle aussi ton ordinateur sur eau douce. S'il reste en eau salée, garde « Salée » ici.</p>
+<label class="sw suc"><span>Plongée successive</span><input type="checkbox" id="su-on"></label>
+<div id="su-box" hidden><div class="seg" id="su-src" role="group" aria-label="Plongée précédente"><button type="button" data-su="carnet">Mon carnet</button><button type="button" data-su="plan">Un plan</button></div>
+<button type="button" class="pvc" id="su-card"></button><div id="su-list" hidden></div>
+<div class="stl" id="su-t"><label for="su-int">Intervalle</label><div class="stp"><button type="button" data-st="su-int" data-d="-5" aria-label="Intervalle : 5 minutes de moins">−</button><span class="stv"><input id="su-int" inputmode="numeric" autocomplete="off" aria-describedby="su-h"></span><button type="button" data-st="su-int" data-d="5" aria-label="Intervalle : 5 minutes de plus">+</button></div></div>
+<p class="hint" id="su-h"></p></div>
+<p class="hint" id="su-edit" hidden>Tu modifies la plongée précédente. Le bouton sous le plan te ramène à la suivante.</p>
 <div class="tmax" id="p-tmax"></div>
 </div>
 <div class="folds" style="margin-top:12px">
@@ -786,7 +808,7 @@ main .cols>div:first-child>h2:first-child,main .cols>div>h2:first-child,main .co
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION='2.6.3'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
+const VERSION='2.7.0'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
 $('ver').textContent=VERSION;
 const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
 const frD=x=>fr(x,x%1?1:0); // profondeur ou durée : une décimale seulement si besoin
@@ -816,7 +838,7 @@ function route(){
  document.title=v?`${c.title} · Scylio`:'Scylio';
  scrollTo(0,0);barre();
  if(!v)homeDraw();
- if(v==='planificateur')plDraw();
+ if(v==='planificateur'){if(ps.su.on)plan();plDraw()}
  if(v==='carnet'&&typeof carnetOpen==='function')carnetOpen();
  if(v==='sortie'&&typeof soOpen==='function')soOpen();
 }
@@ -1014,8 +1036,8 @@ function planDive(o){
  const P=d=>o.surf+d*o.barPerM;
  const ascS=o.ascStops||o.asc; // vitesse fond -> 1er palier : o.asc ; entre paliers et vers la surface : ascS
  let inDeco=false;
- // tissus : [pN2[], pHe[]]
- let n2=Array(16).fill(0.7902*(o.surf-PWV)),he=Array(16).fill(0);
+ // tissus : [pN2[], pHe[]], saturés à l'air en surface, ou tels que laissés par la plongée précédente (o.start, voir satur)
+ let [n2,he]=o.start?o.start.map(x=>x.slice()):[Array(16).fill(0.7902*(o.surf-PWV)),Array(16).fill(0)];
  // Schreiner : profondeur d0 -> d1 en t minutes (t>0), gaz g
  function load(T,d0,d1,t,g){
   const fN=1-g.o2-g.he,fH=g.he,p0=P(d0)-PWV,rate=(P(d1)-P(d0))/t;
@@ -1140,6 +1162,19 @@ function planDive(o){
  }
  return {ndl:false,stops,switches,segs,levels,bt,runtime:rt,tts:rt-bt,firstStop:first};
 }
+// tissus [pN2[], pHe[]] après une suite de segments {g, d0, d1, t}, à partir des tissus T (par défaut saturés à l'air en surface)
+function satur(segs,surf,bpm,T){
+ const M=ZHL16C,W=0.0627,X=T?T.map(x=>x.slice()):[Array(16).fill(0.7902*(surf-W)),Array(16).fill(0)];
+ for(const s of segs){
+  if(!(s.t>0))continue;
+  const p=surf+s.d0*bpm-W,r=(s.d1-s.d0)*bpm/s.t,f=[1-s.g.o2-s.g.he,s.g.he];
+  [M.n2t,M.het].forEach((H,j)=>{for(let i=0;i<16;i++){
+   const k=Math.LN2/H[i],a=f[j]*p,b=f[j]*r;
+   X[j][i]=a+b*(s.t-1/k)-(a-X[j][i]-b/k)*Math.exp(-k*s.t);
+  }});
+ }
+ return X;
+}
 
 /* ---------- planificateur ---------- */
 const PKEY='plongee-deco-v3'; // v3 : nouveaux réglages par défaut (air, sans gaz de déco, blocs à 200 bar, facteur MG 1,5)
@@ -1162,13 +1197,15 @@ if(!EAU[ps.eau])ps.eau='mer';
 const LVMAX=8;
 const lvClean=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x==='object').slice(0,LVMAX).map(x=>({d:typeof x.d==='string'?x.d:'',t:typeof x.t==='string'?x.t:''}));
 ps.multi=ps.multi===true;ps.lv=lvClean(ps.lv);
+// plongée successive : src = 'carnet' ou 'plan', id = plongée du carnet ('' : la dernière), int = intervalle, plan = plan gardé (suKeep),
+// next = réglages de la plongée suivante pendant qu'on modifie la précédente
+ps.su=suClean(ps.su);
 function lvRender(){
  $('p-simple').hidden=ps.multi;$('p-levels').hidden=!ps.multi;
  $('lv-rows').innerHTML=ps.lv.map((l,i)=>`<div class="lvl"><b>${i+1}</b><div class="f unit"><input id="lv-${i}-d" inputmode="decimal" autocomplete="off" aria-label="Profondeur du niveau ${i+1}"><em>m</em></div><div class="f unit"><input id="lv-${i}-t" inputmode="decimal" autocomplete="off" aria-label="Durée du niveau ${i+1}"><em>min</em></div><button type="button" class="ib" data-lvdel="${i}" aria-label="Supprimer le niveau ${i+1}"${ps.lv.length<2?' disabled':''}><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p class="hint lvi" id="lv-${i}-h"></p>`).join('');
  ps.lv.forEach((l,i)=>{$(`lv-${i}-d`).value=l.d;$(`lv-${i}-t`).value=l.t});
  $('lv-add').hidden=ps.lv.length>=LVMAX;
 }
-$('p-multi').checked=ps.multi;lvRender();
 $('p-multi').addEventListener('change',e=>{
  ps.multi=e.target.checked;
  if(ps.multi&&!ps.lv.length)ps.lv=[{d:$('p-depth').value,t:$('p-time').value},{d:'',t:''}];
@@ -1178,7 +1215,7 @@ $('lv-add').onclick=()=>{ps.lv.push({d:'',t:''});lvRender();plan();$(`lv-${ps.lv
 // boutons − / + : un pas par appui, défilement si l'on reste appuyé
 {
  const LIM={'p-depth':[1,150],'p-time':[1,300]};let t=0;
- const step=b=>{const e=$(b.dataset.st),[lo,hi]=LIM[b.dataset.st],v=num(e.value),n=(isNaN(v)?0:v)+ +b.dataset.d;e.value=String(Math.max(lo,Math.min(hi,Math.round(n*10)/10))).replace('.',',');plan()};
+ const step=b=>{if(b.dataset.st==='su-int')return suStep(+b.dataset.d);const e=$(b.dataset.st),[lo,hi]=LIM[b.dataset.st],v=num(e.value),n=(isNaN(v)?0:v)+ +b.dataset.d;e.value=String(Math.max(lo,Math.min(hi,Math.round(n*10)/10))).replace('.',',');plan()};
  const stop=()=>{clearTimeout(t);t=0};
  for(const b of document.querySelectorAll('[data-st]')){
   b.addEventListener('click',e=>{if(b._rep){b._rep=false;return}step(b)});
@@ -1200,9 +1237,14 @@ dgBox.innerHTML=[0,1].map(i=>`<details class="card fold" data-k="g${i}"><summary
 <div class="f"><label for="g${i}-pres">Pression</label><div class="unit"><input id="g${i}-pres" inputmode="decimal" autocomplete="off"><em>bar</em></div></div>
 </div>
 <p class="hint" id="g${i}-h"></p></div></div></details>`).join('');
-for(const k of PF)$('p-'+k).value=ps[k];
-ps.dg.forEach((g,i)=>{$(`g${i}-on`).checked=g.on;$(`g${i}-o2`).value=g.o2;$(`g${i}-he`).value=g.he;$(`g${i}-sw`).value=g.sw;$(`g${i}-tank`).value=g.tank;$(`g${i}-pres`).value=g.pres});
-for(const k of TF)$('tr-'+k).value=ps.tr[k];
+// réglages enregistrés -> formulaire
+function psForm(){
+ $('p-multi').checked=ps.multi;lvRender();
+ for(const k of PF)$('p-'+k).value=ps[k];
+ ps.dg.forEach((g,i)=>{$(`g${i}-on`).checked=g.on;$(`g${i}-o2`).value=g.o2;$(`g${i}-he`).value=g.he;$(`g${i}-sw`).value=g.sw;$(`g${i}-tank`).value=g.tank;$(`g${i}-pres`).value=g.pres});
+ for(const k of TF)$('tr-'+k).value=ps.tr[k];
+ $('su-on').checked=ps.su.on;$('su-int').value=ps.su.int;
+}
 
 // profondeur de changement auto : MOD classique à la PPO2 max déco, arrondie au multiple de 3 m inférieur
 const autoSw=(fo2,ppo2,bpm)=>Math.max(0,Math.floor((ppo2/fo2-1)/bpm/3+1e-9)*3);
@@ -1237,6 +1279,7 @@ function plan(ev,cut){
  for(const k of PF)ps[k]=$('p-'+k).value;
  ps.dg.forEach((g,i)=>{g.on=$(`g${i}-on`).checked;g.o2=$(`g${i}-o2`).value;g.he=$(`g${i}-he`).value;g.sw=$(`g${i}-sw`).value;g.tank=$(`g${i}-tank`).value;g.pres=$(`g${i}-pres`).value;$(`g${i}-f`).hidden=!g.on});
  for(const k of TF)ps.tr[k]=$('tr-'+k).value;
+ ps.su.on=$('su-on').checked;ps.su.int=$('su-int').value;
  if(ps.multi)ps.lv.forEach((l,i)=>{l.d=$(`lv-${i}-d`).value;l.t=$(`lv-${i}-t`).value;$(`lv-${i}-h`).textContent=''});
  store(PKEY,ps);lastPlan=null;
  const v={};for(const k of PF)v[k]=num(ps[k]);v.strat=ps.strat;v.eau=ps.eau;v.bpm=EAU[v.eau];
@@ -1342,6 +1385,16 @@ function plan(ev,cut){
    else if(p>v.ppo2b+0.005)warns.push(`Gaz de transit ${n} : PPO2 de ${fr(p,2)} bar à ${sw} m, au-dessus de ton alerte (${fr(v.ppo2b,2)} bar).`);
   }
  }
+ // plongée successive : tissus, CNS et OTU au moment de s'immerger
+ v.su=null;
+ if(ps.su.on){
+  const m=suMin(ps.su.int);
+  if(!(m>=5&&m<=2880))bad('su-int','Intervalle en surface entre 5 min et 48 h. Écris 130 ou 1h30 pour 1 h 30.');
+  else if(v.surf>=0.6&&v.surf<=1.1)v.su=suState(m,v.surf);
+  if(v.su&&v.su.none){v.crit.push(`Plan calculé sans plongée précédente : ${v.su.none}`);v.su=null}
+  else if(v.su&&v.su.lite)warns.push(`Plongée précédente : ${v.su.lite}`);
+ }
+ suUi(v.su);
  const side=[...(v.tr&&v.tr.own?[v.tr.gas]:[]),...deco]; // tous les blocs en plus du bloc fond
  const out=$('p-out');
  renderHyp(v);sums(v,deco);
@@ -1355,7 +1408,7 @@ function plan(ev,cut){
  const dens=Pf*(bottom.o2*1.429+(1-bottom.o2-bottom.he)*1.251+bottom.he*0.1786);
  if(dens>6.2)warns.push(`Densité du mélange au fond ${fr(dens,1)} g/L : au-delà de la limite de 6,2 g/L, ajoute de l'hélium.`);
  else if(dens>5.2)warns.push(`Densité du mélange au fond ${fr(dens,1)} g/L : au-delà des 5,2 g/L recommandés.`);
- const opts={surf:v.surf,barPerM:v.bpm,asc:v.asc,ascStops:v.ascs,safety:v.safe,desc:v.desc,last6:v.last===6,gfLo:v.gfl/100,gfHi:v.gfh/100,bottom,deco,...(v.tr?{travel:{gas:v.tr.gas,sw:v.tr.sw}}:{}),...(v.multi?{levels:v.levels}:{depth:v.depth,time:v.time})};
+ const opts={surf:v.surf,barPerM:v.bpm,asc:v.asc,ascStops:v.ascs,safety:v.safe,desc:v.desc,last6:v.last===6,gfLo:v.gfl/100,gfHi:v.gfh/100,bottom,deco,...(v.tr?{travel:{gas:v.tr.gas,sw:v.tr.sw}}:{}),...(v.su?{start:v.su.T}:{}),...(v.multi?{levels:v.levels}:{depth:v.depth,time:v.time})};
  const r=planDive(opts);
  // numéro affiché d'un niveau (les niveaux vides sont ignorés dans le calcul)
  const lvN=k=>v.levels[k].i+1;
@@ -1390,16 +1443,14 @@ function plan(ev,cut){
  infos.push(`${v.eau==='douce'?'Calculs en eau douce. ':''}PPO2 fond ${fr(pb,2)} bar, END ${Math.round(end)} m, densité ${fr(dens,1)} g/L.`);
  if(r.ndl){
   // limite sans palier : plus long temps fond sans palier obligatoire
-  let ndl=0;const td=v.depth/v.desc;
-  if(v.multi){ndl=v.lastT;for(let t=Math.floor(ndl)+1;t<=300&&planDive(withLast(opts,t)).ndl;t++)ndl=t}
-  else for(let t=Math.floor(td)+1;t<=300;t++){const x=planDive({...opts,time:t});if(x.ndl)ndl=t;else break}
+  const ndl=ndlOf(opts,v);
   kpi=kp('Paliers','Aucun')+kp('Remontée',fmtT(r.tts))+kp('Durée totale',fmtT(r.runtime));
   h+=`<div class="ok"><b>Pas de palier obligatoire</b>${v.multi?`Limite sans palier en prolongeant le dernier niveau (${frD(v.lastD)} m) : ${ndl>=300?'plus de 300':frD(ndl)} min à ce niveau (encore ${frD(ndl-v.lastT)} min).`:`Limite sans palier à ${fr(v.depth)} m : ${ndl>=300?'plus de 300':ndl} min de temps fond (encore ${Math.max(0,ndl-v.time)} min).`} ${r.stops.length?`Palier de sécurité de ${r.stops[0].time} min à 5 m (sortie du palier à ${Math.round(r.stops[0].rt)}'), compté dans la remontée et la durée totale.`:'Pas de palier de sécurité prévu (à activer dans les réglages).'}${v.tr?`<br>${trTxt}. ${gasTag(v.tr.gas)} repris à ${v.tr.sw} m à la remontée.`:''}</div>`;
-  h=PL+h;
+  h=PL+suEffect(r,v,opts,ndl)+h;
  }else{
   const stopT=r.stops.reduce((a,s)=>a+s.time,0);
   kpi=kp('1er palier',`${r.firstStop}<i>m</i>`)+kp('DTR',fmtT(r.tts))+kp('Durée totale',fmtT(r.runtime));
-  h+=PL;
+  h+=PL+suEffect(r,v,opts);
   const pre=(r.switches||[]).filter(x=>x.depth>r.firstStop);
   let rows='',cur=pre.length?pre[pre.length-1].gas:bottom;
   for(const s of r.stops){
@@ -1418,7 +1469,14 @@ function plan(ev,cut){
  const nA=v.crit.length+warns.length;
  h=`<div class="dock"><div class="kpis">${kpi}</div>${nA?`<button type="button" class="al${v.crit.length?' e':''}" data-al>${nA} point${nA>1?'s':''} à vérifier</button>`:''}</div>${headH}${h}<div class="p-2"><div class="sec">${A}</div><div class="sec">${G}</div></div>`;
  h+=`<ul class="msgs" id="p-msgs">${v.crit.map(w=>`<li class="e">${w}</li>`).join('')}${warns.map(w=>`<li class="w">${w}</li>`).join('')}${infos.map(w=>`<li>${w}</li>`).join('')}</ul>`;
+ h+=`<button type="button" class="btn nxt" data-next>${ps.su.next?'Revenir à la plongée suivante':'Planifier la plongée suivante'}</button>`;
  out.innerHTML=h;plDraw();
+}
+// limite sans palier : plus long temps fond, ou plus longue durée du dernier niveau
+function ndlOf(o,v){
+ let n=v.multi?v.lastT:0;
+ for(let t=Math.floor(v.multi?n:v.depth/v.desc)+1;t<=300&&planDive(withLast(o,t)).ndl;t++)n=t;
+ return n;
 }
 /* Profil du plan : une ligne par gaz respiré, l'eau au-dessus teintée de la même couleur.
    Dessiné à partir des segments du plan (r.segs), sans aucun calcul de déco. */
@@ -1489,12 +1547,13 @@ function oxTox(segs,surf,bpm){
  return {cns:cns*100,otu,over};
 }
 function toxKpis(r,v,warns){
- const x=oxTox(r.segs,v.surf,v.bpm);
+ const x=oxTox(r.segs,v.surf,v.bpm),su=v.su;
+ if(su){x.cns+=su.cns;x.otu+=su.otu}
  if(x.cns>=100)warns.unshift(`CNS de ${Math.round(x.cns)} % : au-delà de 100 %, risque d'hyperoxie neurologique.`);
  else if(x.cns>=80)warns.push(`CNS de ${Math.round(x.cns)} % : au-delà de 80 %, marge faible.`);
  if(x.otu>300)warns.push(`${Math.round(x.otu)} OTU : au-delà de 300 OTU par jour, à surveiller sur plusieurs jours de plongée (limite REPEX de 850 OTU pour une seule journée).`);
  if(x.over)warns.push('Une partie du profil dépasse 1,6 bar de PPO2 : la table NOAA ne couvre pas cette zone, le CNS est extrapolé de façon prudente.');
- return `<h2>Oxygène</h2><div class="kpis"><div class="kpi"><small>CNS</small><b class="${x.cns>=100?'bad':''}">${Math.round(x.cns)}<i>%</i></b></div><div class="kpi"><small>OTU</small><b>${Math.round(x.otu)}</b></div></div>`;
+ return `<h2>Oxygène</h2><div class="kpis"><div class="kpi"><small>CNS</small><b class="${x.cns>=100?'bad':''}">${Math.round(x.cns)}<i>%</i></b></div><div class="kpi"><small>OTU</small><b>${Math.round(x.otu)}</b></div></div>${su?`<p class="hint">Dont ${Math.round(su.cns)} % de CNS et ${Math.round(su.otu)} OTU ${su.n>1?'de tes plongées précédentes':'de la 1re plongée'}.</p>`:''}`;
 }
 // consommation par gaz sur tout le profil + part du gaz fond consommée avant de quitter le fond
 function gasUse(r,v,bottom){
@@ -1617,6 +1676,163 @@ ${fr(Math.ceil(mg))} L / ${TL[bottom.vol]||bottom.vol+' L'} (${bottom.vol} L) = 
  return `<h2>Gaz</h2><table class="gt"><thead><tr><th>Gaz</th><th>Besoin</th><th>Soit</th><th>Reste</th></tr></thead><tbody>${rows}</tbody></table>${mgT}
 <div class="kpis">${k.join('')}</div>${hint}`;
 }
+/* ---------- plongées successives ----------
+   La plongée précédente (plongée du carnet ou plan gardé) donne les tissus à la sortie de l'eau ; l'intervalle se passe
+   à l'air en surface, puis planDive part de ces tissus (o.start). Réglages dans ps.su. */
+let suReady=false,suMemo=null,suSync='',suOpen=false,suMore=8; // suReady : le carnet (cn) est lu, voir la fin du script
+const suS=new Map(); // mesures complètes des plongées du carnet : 'wait' pendant la lecture, null si illisibles
+const SURF_AIR={o2:0.2098,he:0}; // 79,02 % d'azote, comme la saturation de départ
+const cnsRest=(c,m)=>c*Math.pow(0.5,m/90); // CNS après m minutes en surface
+const suHm=m=>`${Math.floor(m/60)}h${String(m%60).padStart(2,'0')}`;
+const suCopy=x=>JSON.parse(JSON.stringify(x));
+const suSrc=()=>ps.su.src||(ps.su.plan||!suDives().length?'plan':'carnet');
+// intervalle en minutes : 1h30, 1:30, 130 (1 h 30) ou 90 (minutes)
+function suMin(s){
+ s=String(s).trim().toLowerCase();
+ const m=s.match(/^(\d{1,2})\s*[h:]\s*(\d{0,2})$/)||s.match(/^(\d{1,2})(\d\d)$/);
+ return m?(+m[2]>59?NaN:+m[1]*60+ +m[2]):/^\d{1,2}$/.test(s)?+s:NaN;
+}
+function suStep(d){
+ const m=suMin($('su-int').value)||90;
+ $('su-int').value=suHm(Math.max(5,Math.min(2880,d>0?Math.floor(m/5)*5+5:Math.ceil(m/5)*5-5)));plan();
+}
+function suClean(x){
+ x=x&&typeof x==='object'?x:{};
+ const fin=a=>Array.isArray(a)&&a.every(Number.isFinite),p=x.plan;
+ const ok=p&&Array.isArray(p.gases)&&p.gases.every(g=>g&&g.o2>0&&g.o2<=1&&g.he>=0)&&Array.isArray(p.segs)&&p.segs.length&&p.segs.every(s=>fin(s)&&s.length===4&&p.gases[s[0]])
+  &&p.surf>0&&p.bpm>0&&(!p.start||(Array.isArray(p.start.T)&&p.start.T.length===2&&p.start.T.every(a=>fin(a)&&a.length===16)));
+ return {on:x.on===true,src:['carnet','plan'].includes(x.src)?x.src:'',id:typeof x.id==='string'?x.id:'',int:typeof x.int==='string'&&x.int?x.int:'1h30',plan:ok?p:null,next:x.next&&typeof x.next==='object'?x.next:null};
+}
+// plongées du carnet utilisables, la plus récente d'abord ; heures en minutes, à l'heure locale de la plongée
+const suDives=()=>suReady&&cn&&cn.data&&Array.isArray(cn.data.dives)?cn.data.dives.filter(d=>(d.prof&&d.prof.length>1)||(d.max&&d.dur)):[];
+const suId=d=>d.date+' '+d.time,suT0=d=>Date.parse(`${d.date}T${d.time}:00Z`)/6e4;
+// plongée choisie, précédée de celles commencées dans les 48 h d'avant (une plongée qui en chevauche une autre est un doublon)
+function suChain(D,ds){
+ const L=[D],lim=suT0(D)-2880;
+ for(const d of ds){const t=suT0(d);if(t>=lim&&t<suT0(L[0])&&t+(d.dur||0)/60<=suT0(L[0]))L.unshift(d)}
+ return L;
+}
+// lit les mesures complètes, puis refait le plan ; en attendant, le profil simplifié du carnet sert
+async function suRead(L){
+ const w=L.filter(d=>d.dco&&!suS.has(suId(d)));if(!w.length)return;
+ for(const d of w)suS.set(suId(d),'wait');
+ const sync=suSync;
+ await Promise.all(w.map(async d=>{const S=await cnSamples(d);if(sync===suSync)suS.set(suId(d),S)}));
+ suMemo=null;plan();
+}
+// plongée du carnet -> segments {g, d0, d1, t} jusqu'à la sortie de l'eau, et durée en minutes
+function suCarnet(d){
+ const S=suS.get(suId(d)),full=!!S&&S!=='wait'&&S.t.length>1,c=(d.cyl||[])[0]||{};
+ let g={o2:(c.o2||21)/100,he:(c.he||0)/100},k=0,lite='';
+ let p=full?S.t.map((t,i)=>[t,Math.max(0,S.d[i])]):d.prof&&d.prof.length>1?d.prof:null;
+ if(!p){p=[[0,d.max],[d.dur,d.max]];lite="profil absent du carnet, elle est comptée à sa profondeur max pendant toute sa durée."}
+ else if(!full&&S!=='wait')lite="mesures complètes illisibles sur cet appareil. Calcul approché, sur le profil simplifié et sans les changements de gaz.";
+ let z=p.length-1;while(z>1&&p[z-1][1]<0.5)z--; // l'ordinateur continue souvent à mesurer en surface
+ p=p.slice(0,z+1);if(p[0][0]>0)p.unshift([0,0]);
+ const ev=full?S.ev.filter(e=>e.name==='gaschange'&&e.o2).sort((a,b)=>a.t-b.t):[],segs=[];
+ for(let i=1;i<p.length;i++){
+  while(k<ev.length&&ev[k].t<=p[i-1][0]){g={o2:ev[k].o2/100,he:(ev[k].he||0)/100};k++}
+  segs.push({g,d0:p[i-1][1],d1:p[i][1],t:(p[i][0]-p[i-1][0])/60});
+ }
+ return {segs,min:p[p.length-1][0]/60,lite};
+}
+// état à la sortie de l'eau : tissus T, CNS, OTU par plongée, nombre de plongées comptées ; none : pas de plongée précédente
+function suExit(surf){
+ if(suSrc()==='plan'){
+  const q=ps.su.plan,s=q&&q.start;
+  if(!q)return {none:"fais d'abord le plan de la 1re plongée, puis touche « Planifier la plongée suivante » en dessous."};
+  const segs=q.segs.map(([k,d0,d1,t])=>({g:q.gases[k],d0,d1,t})),o=oxTox(segs,q.surf,q.bpm);
+  return {T:satur(segs,q.surf,q.bpm,s&&s.T),cns:o.cns+(s?s.cns:0),end:0,otu:[[0,o.otu+(s?s.otu:0)]],n:1+(s?s.n:0)};
+ }
+ const ds=suDives(),D=ds.find(d=>suId(d)===ps.su.id)||ds[0];
+ if(!D)return {none:cn&&cn.data?'ton carnet ne contient aucune plongée utilisable.':'relie ton carnet Subsurface, ou pars d\'un plan.'};
+ if(suSync!==cn.sync){suSync=cn.sync;suS.clear();suMemo=null}
+ const key=suId(D)+'|'+surf;
+ if(suMemo&&suMemo.key===key)return suMemo;
+ const L=suChain(D,ds),x={key,d:D,T:null,cns:0,end:null,otu:[],n:0,lite:''};
+ suRead(L);
+ for(const d of L){
+  const c=suCarnet(d),t0=suT0(d),o=oxTox(c.segs,surf,EAU.mer);
+  if(x.end!==null){const gap=Math.max(0,t0-x.end);x.T=satur([{g:SURF_AIR,d0:0,d1:0,t:gap}],surf,EAU.mer,x.T);x.cns=cnsRest(x.cns,gap)}
+  x.T=satur(c.segs,surf,EAU.mer,x.T);x.cns+=o.cns;x.end=t0+c.min;x.otu.push([x.end,o.otu]);x.n++;x.lite=c.lite||x.lite;
+ }
+ x.wait=L.some(d=>suS.get(suId(d))==='wait');
+ return suMemo=x;
+}
+// état au moment de s'immerger, après m minutes en surface
+function suState(m,surf){
+ if(!suReady)return {none:'-'}; // 1er calcul, avant la lecture du carnet : refait à la fin du script
+ const x=suExit(surf);if(x.none)return x;
+ return {T:satur([{g:SURF_AIR,d0:0,d1:0,t:m}],surf,EAU.mer,x.T),cns:cnsRest(x.cns,m),otu:x.otu.reduce((a,[t,o])=>x.end+m-t<1440?a+o:a,0),n:x.n,lite:x.lite,wait:x.wait,end:x.end,d:x.d};
+}
+// réglages, carte de la plongée précédente et liste du carnet
+function suUi(su){
+ const u=ps.su,set=(id,h)=>{const e=$(id);if(e._h!==h)e.innerHTML=e._h=h;e.hidden=!h};
+ $('su-box').hidden=!u.on;$('su-edit').hidden=!u.next;
+ if(!u.on||!suReady)return;
+ const src=suSrc(),ds=src==='carnet'?suDives():[],q=u.plan;let c='',h='',l='';
+ for(const b of $('su-src').children)b.setAttribute('aria-pressed',b.dataset.su===src);
+ if(src==='plan'){
+  if(q){
+   const segs=q.segs.map(([k,d0,d1,t])=>({g:q.gases[k],d0,d1,t}));
+   c=`${planSvg({r:{segs},gases:q.gases},84,46,true)}<span><b>${esc(q.t)}</b><small>${esc(q.g)}</small><small>${Math.round(segs.reduce((a,s)=>a+s.t,0))} min au total</small></span>${q.in?'<em>Changer</em>':''}`;
+   h=`Calculé comme si cette plongée s'était passée comme prévu.${q.start?' Les plongées d\'avant comptent aussi.':''}`;
+  }else h="Pas encore de plan gardé. Éteins « Plongée successive », fais le plan de la 1re plongée, puis touche « Planifier la plongée suivante » en dessous.";
+ }else if(ds.length){
+  const D=ds.find(d=>suId(d)===u.id)||ds[0],n=new Date(),iso=x=>[x.getFullYear(),x.getMonth()+1,x.getDate()].map(v=>String(v).padStart(2,'0')).join('-');
+  const today=iso(n),yest=iso(new Date(n.getFullYear(),n.getMonth(),n.getDate()-1)),day=d=>d.date===today?"Aujourd'hui":d.date===yest?'Hier':fdate(d.date);
+  const at=t=>{const x=new Date(Math.round(t)*6e4);return `${x.getUTCHours()} h ${String(x.getUTCMinutes()).padStart(2,'0')}`};
+  const num=d=>[d.max!=null?fr(d.max,1)+' m':'',d.dur?Math.round(d.dur/60)+' min':''].filter(Boolean).join(', ');
+  c=`${cnMini(D.prof&&D.prof.length>1?D.prof:[[0,0],[1,D.max],[D.dur-1,D.max],[D.dur,0]],84,46)}<span><b>${esc(D.site||'Site inconnu')}</b><small>${day(D)} à ${at(suT0(D))}</small><small>${num(D)}</small></span><em>${suOpen?'Fermer':'Changer'}</em>`;
+  if(su&&su.d){
+   const out=su.end,inn=out+suMin(u.int),j=Math.floor(inn/1440)-Math.floor(out/1440);
+   h=`Sortie à ${at(out)}, immersion ${j>1?`${j} jours après `:j?'le lendemain ':''}à ${at(inn)}. ${su.wait?'Lecture des mesures de ton ordinateur…':su.lite?'':'Calculé sur le profil réel et les gaz enregistrés dans ton carnet.'} ${su.n>2?`Les ${su.n-1} autres plongées des 48 h d'avant comptent aussi.`:su.n>1?"L'autre plongée des 48 h d'avant compte aussi.":''}`;
+  }
+  if(suOpen)l=ds.slice(0,suMore).map(d=>`<button type="button" class="pvi" data-id="${esc(suId(d))}" aria-pressed="${d===D}"><b>${esc(d.site||'Site inconnu')}</b><small>${day(d)} à ${at(suT0(d))}, ${num(d)}</small></button>`).join('')+(ds.length>suMore?'<button type="button" class="addi" data-more>Voir plus de plongées</button>':'');
+ }else h=cn&&cn.data?'Aucune plongée utilisable dans ton carnet.':'Ton carnet n\'est pas relié. <a href="#carnet">Relier mon cloud Subsurface</a>';
+ set('su-card',c);set('su-list',l);set('su-h',h);
+ $('su-card').disabled=src==='plan'&&!(q&&q.in);
+ src==='plan'?$('su-card').removeAttribute('aria-expanded'):$('su-card').setAttribute('aria-expanded',suOpen);
+ $('su-t').hidden=!c;
+}
+// ce que la plongée précédente change : paliers, ou limite sans palier, comparés à la même plongée faite en premier
+function suEffect(r,v,opts,ndl){
+ if(!v.su)return '';
+ const o={...opts,start:null},solo=planDive(o);if(solo.error)return '';
+ const pal=x=>x.ndl?0:x.stops.reduce((a,s)=>a+s.time,0),a=pal(r),b=pal(solo),n=v.su.n>1,f=t=>t>=300?'plus de 300':frD(t);
+ let p;
+ if(r.ndl){const x=ndlOf(o,v);p=`Ta limite sans palier${v.multi?' au dernier niveau':''} ${x>ndl?`passe de ${f(x)} à ${f(ndl)}`:`reste de ${f(ndl)}`} min.`}
+ else p=`${a} min de paliers, ${a===b?'comme':b?`au lieu de ${b} min`:"alors qu'il n'y en aurait pas"} si c'était ta première plongée.`;
+ return `<div class="eff"><b>${n?'Tes plongées précédentes':'La 1re plongée'} ${a>b?`te coûte${n?'nt':''} ${a-b} min de palier`:`ne te coûte${n?'nt':''} pas de palier en plus`}</b>${p}<p class="hint">Le calcul compte le gaz encore dissous, pas les bulles : garde une marge.</p></div>`;
+}
+const suForm=()=>suCopy({...ps,open:undefined,su:{...ps.su,next:null}});
+// garde le plan affiché comme plongée précédente et passe à la suivante (ou y revient après une modification)
+function suNext(){
+ const p=lastPlan,nx=ps.su.next;if(!p)return;
+ const v=p.v,G=p.gases,trim=(q,k)=>{if(q&&q.in){if(k)trim(q.in.su&&q.in.su.plan,k-1);else delete q.in}};
+ const plan1={t:`${frD(v.depth)} m, ${frD(v.multi?Math.round(p.r.bt):v.time)} min`,g:[...new Set(p.r.segs.map(s=>gasName(s.g)))].join(' puis '),
+  gases:G.map(({o2,he,i})=>({o2,he,i})),segs:p.r.segs.map(s=>[G.indexOf(s.g),s.d0,s.d1,s.t]),surf:v.surf,bpm:v.bpm,
+  start:v.su?{T:v.su.T,cns:v.su.cns,otu:v.su.otu,n:v.su.n}:null,in:suForm()};
+ trim(plan1,3); // au plus 4 plongées modifiables à la suite
+ if(nx)Object.assign(ps,suCopy(nx));
+ ps.su={on:true,src:'plan',id:'',int:ps.su.int,plan:plan1,next:null};
+ psForm();plan();scrollTo(0,0);
+}
+// rouvre les réglages de la plongée précédente ; ceux de la suivante attendent dans next
+function suEdit(){
+ const q=ps.su.plan,nx=suForm();nx.su.plan=null;
+ Object.assign(ps,suCopy(q.in));ps.su=suClean(ps.su);ps.su.next=nx;
+ psForm();plan();scrollTo(0,0);
+}
+$('su-src').onclick=e=>{const b=e.target.closest('[data-su]');if(!b)return;ps.su.src=b.dataset.su;suOpen=false;plan()};
+$('su-card').onclick=()=>{if(suSrc()==='plan')return suEdit();suOpen=!suOpen;suMore=8;plan()};
+$('su-list').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.id){const ds=suDives();ps.su.id=ds[0]&&suId(ds[0])===b.dataset.id?'':b.dataset.id;suOpen=false}else suMore+=20;
+ plan();
+};
+$('su-int').addEventListener('focus',e=>e.target.select());
+$('su-int').addEventListener('change',e=>{const m=suMin(e.target.value);if(m>=5&&m<=2880){e.target.value=suHm(m);ps.su.int=e.target.value;store(PKEY,ps)}});
 // profondeur → pression de l'eau, tel qu'écrit dans les formules
 const parM=v=>v.eau==='douce'?'× 0,0981':'/ 10';
 function renderHyp(v){
@@ -1630,16 +1846,19 @@ function renderHyp(v){
   `Paliers tous les 3 m, dernier palier à ${v.last===6?'6':'3'} m. Durées arrondies à la minute supérieure, minimum 1 min par palier, temps de remontée entre paliers non compris.`,
   `Changement de gaz au plus profond multiple de 3 m où la PPO2 ne dépasse pas ${fr(v.ppo2d||0,1)} bar, avec la MOD classique (1 bar + profondeur ${parM(v)}), sauf profondeur saisie. Le changement est instantané.`,
   ...(v.tr?[`Gaz de transit : demandé seulement quand le mélange fond donne moins de ${fr(HYPO,2)} bar d'O2 en surface. Respiré de la surface à ${v.tr.sw} m à la descente (SAC fond × effort fond), puis mélange fond. Cette profondeur est le premier multiple de 3 m où le mélange fond donne au moins ${fr(NORMO,2)} bar d'O2, comme l'air en surface, sauf profondeur saisie. À la remontée, il est repris à la même profondeur si aucun gaz de déco n'a pris le relais plus bas. Changement instantané : un arrêt pour le faire n'est pas compté.`]:[]),
-  `Pression de surface ${fr(v.surf||0,3)} bar, ${v.eau==='douce'?'eau douce à 0,981 bar pour 10 m (1 kg/L)':'eau de mer à 1 bar pour 10 m'}, vapeur d'eau alvéolaire 0,0627 bar, tissus saturés à l'air au départ (pas de plongée successive).`,
-  'Toxicité de l\'oxygène : CNS selon les limites NOAA d\'exposition unique (interpolées entre les valeurs de la table, prolongées de façon prudente au-delà de 1,6 bar), OTU = durée × ((PPO2 − 0,5) / 0,5)^0,83, calculés pas à pas sur tout le profil, descente et remontée comprises. Pas de plongée successive.'
+  `Pression de surface ${fr(v.surf||0,3)} bar, ${v.eau==='douce'?'eau douce à 0,981 bar pour 10 m (1 kg/L)':'eau de mer à 1 bar pour 10 m'}, vapeur d'eau alvéolaire 0,0627 bar, ${ps.su.on?'tissus au départ calculés d\'après la plongée précédente':'tissus saturés à l\'air au départ'}.`,
+  ...(ps.su.on?[`Plongée successive : azote et hélium des 16 compartiments calculés sur tout le profil de la plongée précédente, puis à l'air en surface pendant l'intervalle. Une plongée du carnet est comptée avec ses mesures, ses changements de gaz et les plongées des 48 h d'avant, en circuit ouvert et à 1 bar pour 10 m. CNS restant divisé par deux toutes les 90 min, OTU des 24 h d'avant ajoutées. Le modèle ne compte que le gaz dissous, pas les bulles : après 3 ou 4 h en surface il ne demande presque plus de paliers en plus, alors que les tables MN90 majorent jusqu'à 12 h.`]:[]),
+  'Toxicité de l\'oxygène : CNS selon les limites NOAA d\'exposition unique (interpolées entre les valeurs de la table, prolongées de façon prudente au-delà de 1,6 bar), OTU = durée × ((PPO2 − 0,5) / 0,5)^0,83, calculés pas à pas sur tout le profil, descente et remontée comprises.'
  ];
  $('p-hyp').innerHTML=H.map(x=>`<li>${x}</li>`).join('');
 }
 const pv=$('v-planificateur');
+psForm();
 pv.addEventListener('input',plan);
 // en quittant un champ texte, rien n'a changé depuis « input » : ne pas refaire la page sous le doigt (le bouton touché serait perdu)
 pv.addEventListener('change',e=>{if(!e.target.matches('input:not([type=checkbox])'))plan()});
 pv.addEventListener('click',e=>{
+ if(e.target.closest('[data-next]'))return suNext();
  if(e.target.closest('[data-al]'))return $('p-msgs').scrollIntoView({behavior:'smooth',block:'center'});
  const b=e.target.closest('.chips button');if(!b)return;
  const f=b.parentElement.dataset.for;
@@ -2175,7 +2394,7 @@ function ssFull(text,dive){
   if(l.startsWith('event ')){
    const t=tm(l.slice(6)),nm=(l.match(/name="([^"]*)"/)||[])[1]||'';
    const o2=(l.match(/\so2=([\d.]+)%/)||[])[1],he=(l.match(/\she=([\d.]+)%/)||[])[1];
-   if(t!=null)S.ev.push({t,name:nm,o2:o2?+o2:null,he:he?+he:null});continue;
+   if(t!=null)S.ev.push({t,name:nm,o2:o2?+o2:nm==='gaschange'?21:null,he:he?+he:null});continue; // Subsurface écrit l'air sans valeur d'O2
   }
   const m=l.match(SS_SAMPLE);if(!m)continue;
   const rest=m[5]||'';
@@ -2507,7 +2726,7 @@ addEventListener('resize',()=>{
 // (une sauvegarde trafiquée pourrait sinon envoyer le mot de passe ailleurs).
 const svMsg=t=>{$('sv-msg').textContent=t;$('sv-msg').hidden=!t};
 const svData=()=>({app:'scylio',format:1,version:VERSION,date:new Date().toISOString(),
- lists:ls,deco:ps,dalton:ds,sac:ss,sortie:so,profil:pfSel,carnet:{email:(cn&&cn.email)||''}});
+ lists:ls,deco:{...ps,su:undefined},dalton:ds,sac:ss,sortie:so,profil:pfSel,carnet:{email:(cn&&cn.email)||''}});
 $('sv-out').onclick=async()=>{
  svMsg('');
  const d=new Date(),day=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
@@ -2581,6 +2800,8 @@ $('sv-yes').onclick=()=>{
 };
 try{if(sessionStorage.getItem('scylio-import')){sessionStorage.removeItem('scylio-import');$('sv').open=true;svMsg('Sauvegarde importée. Si tu utilises le carnet, ouvre-le pour le relier.')}}catch(e){}
 
+// le carnet est lu plus haut : le plan peut maintenant tenir compte de la plongée précédente
+suReady=true;if(ps.su.on)plan();
 route();
 }
 </script>
