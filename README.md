@@ -47,9 +47,11 @@ dans Safari, puis Partager > « Sur l'écran d'accueil » (sur Android : Chrome,
     valeur avec 3, 5 ou 10 min de plus au dernier palier (sans palier obligatoire : avec un palier de sécurité de 3 ou 5 min) ;
     en rouge si un bloc est trop petit pour rester aussi longtemps.
   - **Palier de sécurité** (réglages, aucun par défaut, 3 ou 5 min) : en plus de la déco obligatoire, sur le même gaz, ou seul si
-    aucun palier n'est obligatoire. Toujours à la profondeur réglée pour le dernier palier (3 ou 6 m). Option `safety` de
+    aucun palier n'est obligatoire. Toujours à la profondeur réglée pour le dernier palier (3, 4,5 ou 6 m). Option `safety` de
     `planDive`, palier marqué `safety:true` dans `stops`. Il compte partout sauf dans les minutes de paliers obligatoires
     (`palMin`), la limite sans palier et le minimum gas, calculé sans paliers.
+  - **Dernier palier** (réglages, 3 m par défaut, 4,5 ou 6 m ; option `last` de `planDive`) : les paliers vont de 3 m en 3 m jusqu'à
+    lui. À 4,5 m, on passe de 6 m à 4,5 m puis en surface. Plus il est profond, plus la déco est longue à l'air.
   - **Eau salée ou douce** (sous le temps fond, salée par défaut) : constante `EAU` d'`index.html`, 0,1 bar/m en mer (1 bar
     pour 10 m, soit 1,02 kg/L comme la norme EN 13319) et 0,0980665 bar/m en eau douce (1 kg/L). Le choix s'applique à tous
     les calculs du planificateur, MOD des gaz de déco comprise. L'ordinateur de plongée doit être réglé sur la même eau : réglé

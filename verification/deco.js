@@ -86,7 +86,9 @@ function planDive(o){
   levels.push({depth:to,move:tt,arr:rt,dep:rt+L[i].time});
   rt+=L[i].time;D=to;
  }
- const lastStop=o.last6?6:3;
+ const lastStop=o.last||3; // dernier palier : 3, 4,5 ou 6 m
+ // profondeur suivante en remontant : multiple de 3 m au-dessus, puis le dernier palier, puis la surface
+ const upTo=d=>{const n=Math.ceil(d/3-EPS)*3-3;return n>=lastStop?n:d>lastStop+EPS?lastStop:0};
  const bt=rt; // début de la remontée finale, depuis D (dernier niveau)
  // sans palier ?
  {
@@ -94,8 +96,8 @@ function planDive(o){
   if(direct(T,D)){
    const switches=back?[{depth:tr.sw,gas:tr.gas,rt:bt+(D-tr.sw)/o.asc}]:[];
    // palier de sécurité optionnel, à la profondeur du dernier palier ; avec des paliers obligatoires, voir plus bas
-   const X=lastStop;
-   if(o.safety>0&&D>X){
+   if(o.safety>0&&D>lastStop){
+    const X=lastStop;
     const t1=(D-X)/o.asc,t2=X/ascS;
     const gX=back&&tr.sw>=X?tr.gas:gas; // gaz respiré au palier
     if(back&&tr.sw<X)switches[0].rt=bt+t1+o.safety+(X-tr.sw)/ascS;
@@ -110,8 +112,7 @@ function planDive(o){
  let d=D;
  const stops=[],switches=[];
  while(true){
-  let nd=Math.ceil(d/3-EPS)*3-3; // prochaine profondeur multiple de 3 au-dessus
-  if(nd<lastStop) nd=0;
+  const nd=upTo(d);
   if(nd<=0) break;
   const tt=travel(d,nd);
   const T2=move(T,d,nd,tt,gas);
@@ -123,7 +124,7 @@ function planDive(o){
  const first=d;inDeco=true;
  const gfAt=x=>o.gfHi+(o.gfLo-o.gfHi)*x/first;
  while(d>0){
-  let nd=Math.ceil(d/3-EPS)*3-3; if(nd<lastStop) nd=0;
+  const nd=upTo(d);
   const g=bestGas(d,gas);
   if(g!==gas){gas=g;switches.push({depth:d,gas:g,rt});}
   const gfN=gfAt(nd);

@@ -725,7 +725,7 @@ main .cols>div:first-child>h2:first-child,main .cols>div>h2:first-child,main .co
 <details class="card sub" data-k="reglages" id="p-adv"><summary><b>Paliers, vitesses et limites</b><span class="sum" id="s-reglages"></span></summary><div class="fb">
 <div class="grid">
 <div class="f"><label for="p-safe">Palier de sécurité</label><select id="p-safe"><option value="0">Aucun</option><option value="3">3 min</option><option value="5">5 min</option></select></div>
-<div class="f"><label for="p-last">Dernier palier</label><select id="p-last"><option value="3">3 m</option><option value="6">6 m</option></select></div>
+<div class="f"><label for="p-last">Dernier palier</label><select id="p-last"><option value="3">3 m</option><option value="4.5">4,5 m</option><option value="6">6 m</option></select></div>
 <div class="f"><label for="p-ppo2d">PPO2 max déco</label><div class="unit"><input id="p-ppo2d" inputmode="decimal" autocomplete="off"><em>bar</em></div></div>
 <div class="f"><label for="p-desc">Vitesse descente</label><div class="unit"><input id="p-desc" inputmode="decimal" autocomplete="off"><em>m/min</em></div></div>
 <div class="f"><label for="p-asc">Remontée jusqu'au 1er palier</label><div class="unit"><input id="p-asc" inputmode="decimal" autocomplete="off"><em>m/min</em></div></div>
@@ -1177,7 +1177,9 @@ function planDive(o){
   levels.push({depth:to,move:tt,arr:rt,dep:rt+L[i].time});
   rt+=L[i].time;D=to;
  }
- const lastStop=o.last6?6:3;
+ const lastStop=o.last||3; // dernier palier : 3, 4,5 ou 6 m
+ // profondeur suivante en remontant : multiple de 3 m au-dessus, puis le dernier palier, puis la surface
+ const upTo=d=>{const n=Math.ceil(d/3-EPS)*3-3;return n>=lastStop?n:d>lastStop+EPS?lastStop:0};
  const bt=rt; // début de la remontée finale, depuis D (dernier niveau)
  // sans palier ?
  {
@@ -1185,8 +1187,8 @@ function planDive(o){
   if(direct(T,D)){
    const switches=back?[{depth:tr.sw,gas:tr.gas,rt:bt+(D-tr.sw)/o.asc}]:[];
    // palier de sécurité optionnel, à la profondeur du dernier palier ; avec des paliers obligatoires, voir plus bas
-   const X=lastStop;
-   if(o.safety>0&&D>X){
+   if(o.safety>0&&D>lastStop){
+    const X=lastStop;
     const t1=(D-X)/o.asc,t2=X/ascS;
     const gX=back&&tr.sw>=X?tr.gas:gas; // gaz respiré au palier
     if(back&&tr.sw<X)switches[0].rt=bt+t1+o.safety+(X-tr.sw)/ascS;
@@ -1201,8 +1203,7 @@ function planDive(o){
  let d=D;
  const stops=[],switches=[];
  while(true){
-  let nd=Math.ceil(d/3-EPS)*3-3; // prochaine profondeur multiple de 3 au-dessus
-  if(nd<lastStop) nd=0;
+  const nd=upTo(d);
   if(nd<=0) break;
   const tt=travel(d,nd);
   const T2=move(T,d,nd,tt,gas);
@@ -1214,7 +1215,7 @@ function planDive(o){
  const first=d;inDeco=true;
  const gfAt=x=>o.gfHi+(o.gfLo-o.gfHi)*x/first;
  while(d>0){
-  let nd=Math.ceil(d/3-EPS)*3-3; if(nd<lastStop) nd=0;
+  const nd=upTo(d);
   const g=bestGas(d,gas);
   if(g!==gas){gas=g;switches.push({depth:d,gas:g,rt});}
   const gfN=gfAt(nd);
@@ -1353,7 +1354,7 @@ function sums(v,deco){
  for(const b of $('eau-chips').children)b.setAttribute('aria-pressed',b.dataset.w===v.eau);$('p-eau-h').hidden=v.eau!=='douce';
  const ef=x=>(x||1)===1?'':` × ${fr(x,x%1?1:0)}`;
  t('conso',`Fond ${fr(v.sacb||0)}${ef(v.wf)}, déco ${fr(v.sacd||0)}${ef(v.wfd)} L/min${{moitie:', turn à la moitié',tiers:', turn au tiers'}[v.strat]||''}`);
- t('reglages',`Dernier palier ${v.last} m, remontée ${fr(v.asc||0)} puis ${fr(v.ascs||0)} m/min${v.safe?`, sécurité ${v.safe} min`:''}`);
+ t('reglages',`Dernier palier ${frD(v.last)} m, remontée ${fr(v.asc||0)} puis ${fr(v.ascs||0)} m/min${v.safe?`, sécurité ${v.safe} min`:''}`);
  t('param',`GF ${$('s-gf').textContent}, SAC ${fr(v.sacb||0)} et ${fr(v.sacd||0)} L/min${v.safe?`, sécurité ${v.safe} min`:''}`);
 }
 // minutes de paliers obligatoires, et de palier de sécurité, d'un plan
@@ -1493,7 +1494,7 @@ function plan(ev,cut){
  const dens=Pf*(bottom.o2*1.429+(1-bottom.o2-bottom.he)*1.251+bottom.he*0.1786);
  if(dens>6.2)warns.push([`Densité au fond de ${fr(dens,1)} g/L`,`Densité du mélange au fond ${fr(dens,1)} g/L : au-delà de la limite de 6,2 g/L, ajoute de l'hélium.`]);
  else if(dens>5.2)warns.push([`Densité au fond de ${fr(dens,1)} g/L`,`Densité du mélange au fond ${fr(dens,1)} g/L : au-delà des 5,2 g/L recommandés.`]);
- const opts={surf:v.surf,barPerM:v.bpm,asc:v.asc,ascStops:v.ascs,safety:v.safe,desc:v.desc,last6:v.last===6,gfLo:v.gfl/100,gfHi:v.gfh/100,bottom,deco,...(v.tr?{travel:{gas:v.tr.gas,sw:v.tr.sw}}:{}),...(v.su?{start:v.su.T}:{}),...(v.multi?{levels:v.levels}:{depth:v.depth,time:v.time})};
+ const opts={surf:v.surf,barPerM:v.bpm,asc:v.asc,ascStops:v.ascs,safety:v.safe,desc:v.desc,last:v.last,gfLo:v.gfl/100,gfHi:v.gfh/100,bottom,deco,...(v.tr?{travel:{gas:v.tr.gas,sw:v.tr.sw}}:{}),...(v.su?{start:v.su.T}:{}),...(v.multi?{levels:v.levels}:{depth:v.depth,time:v.time})};
  const r=planDive(opts);
  // numéro affiché d'un niveau (les niveaux vides sont ignorés dans le calcul)
  const lvN=k=>v.levels[k].i+1;
@@ -1525,7 +1526,7 @@ function plan(ev,cut){
  const go=gfOut(r.segs,v),gfK=kp('GF sortie',`${Math.round(go.gf)}<i>%</i>`);
  let h='',kpi='',A='';
  const trTxt=v.tr?`Descente sur ${gasTag(v.tr.gas)} puis ${gasTag(bottom)} à ${v.tr.sw} m`:'';
- const palH='<thead><tr><th>Palier</th><th>Durée</th><th>Runtime</th></tr></thead>',palRow=s=>`<tr><td class="d">${s.depth} m${s.safety?'<small>sécurité</small>':''}</td><td class="t">${s.time} min</td><td>${Math.round(s.rt)}'</td></tr>`;
+ const palH='<thead><tr><th>Palier</th><th>Durée</th><th>Runtime</th></tr></thead>',palRow=s=>`<tr><td class="d">${frD(s.depth)} m${s.safety?'<small>sécurité</small>':''}</td><td class="t">${s.time} min</td><td>${Math.round(s.rt)}'</td></tr>`;
  if(r.ndl){
   // limite sans palier : plus long temps fond sans palier obligatoire
   const ndl=ndlOf(opts,v);
@@ -1533,7 +1534,7 @@ function plan(ev,cut){
   A=`<h2>Pas de palier obligatoire</h2><div class="ok">${v.multi?`Limite sans palier en prolongeant le dernier niveau (${frD(v.lastD)} m) : ${ndl>=300?'plus de 300':frD(ndl)} min à ce niveau (encore ${frD(ndl-v.lastT)} min).`:`Limite sans palier à ${fr(v.depth)} m : ${ndl>=300?'plus de 300':ndl} min de temps fond (encore ${Math.max(0,ndl-v.time)} min).`}${r.stops.length?'':v.safe?` Pas de palier de sécurité : la remontée part de ${frD(v.lastD)} m.`:' Pas de palier de sécurité prévu (à activer dans les réglages).'}${v.tr?`<br>${trTxt}. ${gasTag(v.tr.gas)} repris à ${v.tr.sw} m à la remontée.`:''}</div>${r.stops.length?`<table class="pal">${palH}<tbody>${r.stops.map(palRow).join('')}</tbody></table>`:''}`;
   h=PL+suEffect(r,v,opts,ndl);
  }else{
-  kpi=kp('1er palier',`${r.firstStop}<i>m</i>`)+kp('DTR',fmtT(r.tts))+kp('Durée',fmtT(r.runtime))+gfK;
+  kpi=kp('1er palier',`${frD(r.firstStop)}<i>m</i>`)+kp('DTR',fmtT(r.tts))+kp('Durée',fmtT(r.runtime))+gfK;
   h=PL+suEffect(r,v,opts);
   const pre=(r.switches||[]).filter(x=>x.depth>r.firstStop);
   // les paliers sont rangés sous le gaz respiré : une ligne par changement de gaz
@@ -1541,7 +1542,7 @@ function plan(ev,cut){
   let rows=pre.length?'':gRow(bottom,'mélange fond'),cur=pre.length?pre[pre.length-1].gas:bottom;
   if(r.stops[0].gas!==cur)rows='';
   for(const s of r.stops){
-   if(s.gas!==cur){rows+=gRow(s.gas,`à partir de ${s.depth} m`);cur=s.gas}
+   if(s.gas!==cur){rows+=gRow(s.gas,`à partir de ${frD(s.depth)} m`);cur=s.gas}
    rows+=palRow(s);
   }
   // changements de gaz faits pendant la remontée libre, avant le premier palier
@@ -1575,7 +1576,7 @@ function gfSec(r,v,bottom,side,opts,go){
  const R=Math.round,l=r.stops[r.stops.length-1],hi=v.gfh;
  let C=[],t='';
  if(!r.ndl||v.lastD>v.last){
-  t=`${r.ndl||v.safe?'Avec un palier de sécurité':'En restant plus longtemps'} à ${r.ndl?v.last:l.depth} m`;
+  t=`${r.ndl||v.safe?'Avec un palier de sécurité':'En restant plus longtemps'} à ${frD(r.ndl?v.last:l.depth)} m`;
   C=(r.ndl?[0,3,5]:[0,3,5,10]).map(m=>{const on=m===v.safe,x=on?r:planDive({...opts,safety:m});
    return {n:r.ndl||v.safe?(m?m+' min':'Sans'):m?`+${m} min`:'Plan',on,segs:x.segs,rt:x.runtime}});
  }
@@ -2030,8 +2031,8 @@ function renderHyp(v){
   `Minimum gas : deux plongeurs au SAC fond × facteur minimum gas (× ${fr(v.mgf||2,1)}) respirent le gaz fond 1 min à la profondeur max, puis pendant la remontée sans paliers jusqu'au premier changement de gaz (ou jusqu'à la surface sans gaz de déco). Il ne dépend pas du temps fond. Arrondi aux 10 bar supérieurs, plancher de 40 bar. Détail du calcul ci-dessus.`,
   `Plans de secours (« Et si… ») : plan complet recalculé avec 3 m de plus ou 5 min de plus${v.multi?' au niveau le plus profond':' au fond'}, ou sans l'un des gaz de la remontée, perdu au fond : les paliers sont alors refaits avec les gaz qui restent, à la SAC déco × effort déco. Rouge si un bloc est vide avant la fin, orange si le fond est quitté sous le minimum gas de la variante (rouge si ton plan l'est déjà). PPO2 du fond à +3 m : orange au-dessus de ton alerte, rouge au-dessus de 1,6 bar. Deux problèmes en même temps (gaz perdu et panne d'air du binôme) ne sont pas calculés.`,
   'GF de sortie : pour chacun des 16 compartiments, part de l\'écart entre la pression de surface et la limite de Bühlmann atteinte en arrivant en surface ; le plus élevé est affiché. Il est en général un peu sous le GF haut : les paliers sont arrondis à la minute supérieure et l\'organisme désature encore pendant la fin de la remontée. Le palier prolongé est respiré sur le même gaz, à la même SAC.',
-  `Palier de sécurité : ${v.safe?`${v.safe} min à la profondeur du dernier palier (${v.last} m), après la déco obligatoire et sur le même gaz, ou seul si aucun palier n'est obligatoire. Compté dans la DTR, la durée totale, la consommation, le temps fond max en comptant les paliers, le GF de sortie, CNS et OTU, les plans de secours et la plongée suivante ; pas dans le minimum gas, calculé sans paliers`:'aucun'}.`,
-  `Paliers tous les 3 m, dernier palier à ${v.last===6?'6':'3'} m. Durées arrondies à la minute supérieure, minimum 1 min par palier, temps de remontée entre paliers non compris. Runtime : heure de sortie du palier depuis l'immersion.`,
+  `Palier de sécurité : ${v.safe?`${v.safe} min à la profondeur du dernier palier (${frD(v.last)} m), après la déco obligatoire et sur le même gaz, ou seul si aucun palier n'est obligatoire. Compté dans la DTR, la durée totale, la consommation, le temps fond max en comptant les paliers, le GF de sortie, CNS et OTU, les plans de secours et la plongée suivante ; pas dans le minimum gas, calculé sans paliers`:'aucun'}.`,
+  `Paliers tous les 3 m, dernier palier à ${frD(v.last)} m${v.last%3?' (après celui de 6 m)':''}. Durées arrondies à la minute supérieure, minimum 1 min par palier, temps de remontée entre paliers non compris. Runtime : heure de sortie du palier depuis l'immersion.`,
   `Changement de gaz au plus profond multiple de 3 m où la PPO2 ne dépasse pas ${fr(v.ppo2d||0,1)} bar, avec la MOD classique (1 bar + profondeur ${parM(v)}), sauf profondeur saisie. Le changement est instantané.`,
   ...(v.tr?[`Gaz de transit : demandé seulement quand le mélange fond donne moins de ${fr(HYPO,2)} bar d'O2 en surface. Respiré de la surface à ${v.tr.sw} m à la descente (SAC fond × effort fond), puis mélange fond. Cette profondeur est le premier multiple de 3 m où le mélange fond donne au moins ${fr(NORMO,2)} bar d'O2, comme l'air en surface, sauf profondeur saisie. À la remontée, il est repris à la même profondeur si aucun gaz de déco n'a pris le relais plus bas. Changement instantané : un arrêt pour le faire n'est pas compté.`]:[]),
   `Pression de surface ${fr(v.surf||0,3)} bar, ${v.eau==='douce'?'eau douce à 0,981 bar pour 10 m (1 kg/L)':'eau de mer à 1 bar pour 10 m'}, vapeur d'eau alvéolaire 0,0627 bar, ${ps.su.on?'tissus au départ calculés d\'après la plongée précédente':'tissus saturés à l\'air au départ'}.`,
