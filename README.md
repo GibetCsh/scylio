@@ -12,14 +12,16 @@ dans Safari, puis Partager > « Sur l'écran d'accueil » (sur Android : Chrome,
   13 px au minimum dans les graphiques.
 - Téléphone : une colonne, barre du haut fine qui reprend le titre au défilement ; zones de l'encoche et de la Dynamic
   Island respectées (la roussette de l'accueil reste en dessous). Planificateur : le bandeau de résultats (`.dock`) reste
-  en bas de l'écran pendant les réglages, puis reprend sa place au-dessus du profil.
+  en bas de l'écran pendant les réglages, avec les alertes repliées, puis reprend sa place au-dessus du profil.
 - Tablette (600 à 899 px) : check lists sur deux colonnes.
 - Ordinateur (à partir de 900 px) : menu des outils en haut et contenu sur plusieurs colonnes ; les réglages du
   planificateur restent à gauche. À partir de 1100 px, la liste du carnet et la fiche de la plongée choisie sont côte à côte.
 - Tuiles de l'accueil : dernier état de chaque outil (dernier plan et son profil, Dalton, SAC, dernière plongée du carnet,
   lieu, avancement de la check list).
 - Couleurs et tailles : variables CSS en tête d'`index.html` (`:root`). Graphiques dessinés en SVG à la largeur réelle.
-- Une couleur fixe par gaz du planificateur (fond, déco 1, déco 2, bloc de transit : constante `GCOL`), lisible par les daltoniens.
+- Planificateur : une couleur = un seul sens. Turquoise : ce qui se touche ou est sélectionné. Orange (`--warn`, triangle) : à
+  surveiller. Rouge (`--bad`, octogone) : ça ne passe pas. Une couleur fixe par gaz (fond bleu, déco 1 vert, déco 2 rose, bloc de
+  transit gris clair : constante `GCOL`), lisible par les daltoniens et jamais reprise ailleurs. Le reste est en blanc ou gris.
 
 ## Outils du menu d'accueil
 
@@ -27,11 +29,18 @@ dans Safari, puis Partager > « Sur l'écran d'accueil » (sur Android : Chrome,
   librement ou raccourcis 70/80, 70/85, 80/80, 85/85), nitrox ou trimix, jusqu'à deux gaz
   de déco, gaz de transit si le mélange fond l'exige, plongée simple ou multi-niveaux, profil de la plongée (une couleur par gaz, valeurs au toucher), gestion du gaz (turn pressure, minimum gas, temps fond max), plans de secours, GF de sortie, CNS et OTU. Aide à la planification seulement :
   ne remplace ni un ordinateur ni une formation.
+  - **Alertes** (encart repliable sous les chiffres du bandeau, fonction `alBox`) : une alerte = `[résumé, texte entier]`, dans
+    `v.crit` si elle est grave, dans `warns` si elle est à surveiller. Grave : gaz manquant, minimum gas entamé, PPO2 au-dessus
+    de 1,6 bar, CNS à 100 %, niveau ignoré ou refusé, plongée précédente introuvable. À surveiller : PPO2 au-dessus de l'alerte
+    réglée, END, densité, tiers de réserve d'un bloc de déco, CNS à 80 %, OTU, ordre des niveaux. Replié, l'encart montre leur
+    nombre et le résumé des graves (deux au plus). Un chiffre en rouge ou en orange a toujours son alerte de la même couleur.
+  - **Rangement** : réglages en trois panneaux (plongée, gaz, réglages) ; résultats dans l'ordre chiffres et alertes, profil,
+    paliers rangés par gaz, gaz ; puis un panneau repliable avec GF de sortie, oxygène et narcose, « Et si… » et les formules.
   - **Temps fond max selon le gaz** : plus long temps fond, descente comprise, pour lequel le bloc fond contient encore le minimum
     gas en quittant le fond (et en surface, paliers compris, sans gaz de déco). Avec un gaz de déco, la remontée peut ensuite
     l'entamer : la pression au changement de gaz est donnée à part. Pressions restantes arrondies au bar inférieur, à
     l'affichage comme dans les comparaisons (`barLeft`).
-  - **GF de sortie** (bandeau de résultats et encart sous les paliers, fonctions `gfSurf` et `gfSec`) : GF réellement atteint en
+  - **GF de sortie** (bandeau de résultats et encart « GF de sortie, oxygène et narcose », fonctions `gfSurf` et `gfSec`) : GF réellement atteint en
     arrivant en surface par le compartiment le plus chargé, soit (tension − pression de surface) / (M-value − pression de
     surface). À ne pas confondre avec le GF haut, qui est la limite réglée : il est en général un peu en dessous, car les paliers
     sont arrondis à la minute supérieure et la désaturation continue pendant la fin de la remontée. L'encart donne aussi sa
@@ -53,7 +62,8 @@ dans Safari, puis Partager > « Sur l'écran d'accueil » (sur Android : Chrome,
     gaz qui restent). Une colonne par variante : durée et heure de sortie de chaque palier, DTR, durée totale, pression restante.
     En multi-niveaux, les 3 m et les 5 min s'ajoutent au niveau le plus profond. Rouge : bloc vide avant la fin, niveau au-dessus
     du plafond de déco, ou plus rien de respirable près de la surface (transit perdu, option `travel.back` de `planDive`).
-    Orange : fond quitté sous le minimum gas de la variante, ou PPO2 au-dessus de l'alerte à 3 m de plus. Replié, l'encart montre
+    Orange : fond quitté sous le minimum gas de la variante (rouge si le plan l'est déjà), ou PPO2 au-dessus de l'alerte à 3 m de
+    plus (rouge au-dessus de 1,6 bar). Replié, l'encart montre
     l'alerte la plus grave. Un gaz perdu en même temps qu'une panne d'air du binôme n'est pas calculé.
   - **Multi niveaux** (interrupteur au-dessus de la profondeur) : jusqu'à 8 niveaux (profondeur + durée). Durée du
     niveau 1 descente incluse ; pour les suivants, le trajet est calculé et ajouté. Paliers, gaz, CNS et OTU sont
