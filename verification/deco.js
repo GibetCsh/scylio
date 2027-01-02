@@ -86,20 +86,24 @@ function planDive(o){
   levels.push({depth:to,move:tt,arr:rt,dep:rt+L[i].time});
   rt+=L[i].time;D=to;
  }
+ const lastStop=o.last||3; // dernier palier : 3, 4,5 ou 6 m
+ // profondeur suivante en remontant : multiple de 3 m au-dessus, puis le dernier palier, puis la surface
+ const upTo=d=>{const n=Math.ceil(d/3-EPS)*3-3;return n>=lastStop?n:d>lastStop+EPS?lastStop:0};
  const bt=rt; // début de la remontée finale, depuis D (dernier niveau)
  // sans palier ?
  {
   const t=D/o.asc;
   if(direct(T,D)){
    const switches=back?[{depth:tr.sw,gas:tr.gas,rt:bt+(D-tr.sw)/o.asc}]:[];
-   // palier de sécurité optionnel à 5 m (plongée sans palier obligatoire uniquement)
-   if(o.safety>0&&D>5){
-    const t1=(D-5)/o.asc,t2=5/ascS;
-    const g5=back&&tr.sw>5?tr.gas:gas; // gaz respiré à 5 m
-    if(back&&tr.sw<=5)switches[0].rt=bt+t1+o.safety+(5-tr.sw)/ascS;
-    segMove(gas,D,5,t1,'remontee');seg(g5,5,5,o.safety,'deco');segMove(g5,5,0,t2,'deco');
+   // palier de sécurité optionnel, à la profondeur du dernier palier ; avec des paliers obligatoires, voir plus bas
+   if(o.safety>0&&D>lastStop){
+    const X=lastStop;
+    const t1=(D-X)/o.asc,t2=X/ascS;
+    const gX=back&&tr.sw>=X?tr.gas:gas; // gaz respiré au palier
+    if(back&&tr.sw<X)switches[0].rt=bt+t1+o.safety+(X-tr.sw)/ascS;
+    segMove(gas,D,X,t1,'remontee');seg(gX,X,X,o.safety,'deco');segMove(gX,X,0,t2,'deco');
     const tts=t1+o.safety+t2;
-    return {ndl:true,stops:[{depth:5,time:o.safety,gas:g5,rt:bt+t1+o.safety,safety:true}],switches,segs,levels,bt,runtime:bt+tts,tts,firstStop:0};
+    return {ndl:true,stops:[{depth:X,time:o.safety,gas:gX,rt:bt+t1+o.safety,safety:true}],switches,segs,levels,bt,runtime:bt+tts,tts,firstStop:0};
    }
    segMove(gas,D,0,t,'remontee');return {ndl:true,stops:[],switches,segs,levels,bt,runtime:bt+t,tts:t,firstStop:0};
   }
@@ -107,10 +111,8 @@ function planDive(o){
  // remontée libre par paliers de 3 m jusqu'au premier palier (GF bas)
  let d=D;
  const stops=[],switches=[];
- const lastStop=o.last6?6:3;
  while(true){
-  let nd=Math.ceil(d/3-EPS)*3-3; // prochaine profondeur multiple de 3 au-dessus
-  if(nd<lastStop) nd=0;
+  const nd=upTo(d);
   if(nd<=0) break;
   const tt=travel(d,nd);
   const T2=move(T,d,nd,tt,gas);
@@ -122,7 +124,7 @@ function planDive(o){
  const first=d;inDeco=true;
  const gfAt=x=>o.gfHi+(o.gfLo-o.gfHi)*x/first;
  while(d>0){
-  let nd=Math.ceil(d/3-EPS)*3-3; if(nd<lastStop) nd=0;
+  const nd=upTo(d);
   const g=bestGas(d,gas);
   if(g!==gas){gas=g;switches.push({depth:d,gas:g,rt});}
   const gfN=gfAt(nd);
@@ -131,6 +133,8 @@ function planDive(o){
   do{T=load(T,d,d,1,gas);t++;rt++;seg(gas,d,d,1,'deco');}while(ceil(T,gfN)>P(nd)+EPS&&t<2000);
   if(t>=2000) return {error:'Calcul impossible (palier infini).'};
   stops.push({depth:d,time:t,gas,rt});
+  // palier de sécurité en plus de la déco obligatoire : au dernier palier, sur le même gaz
+  if(nd===0&&o.safety>0){T=load(T,d,d,o.safety,gas);rt+=o.safety;seg(gas,d,d,o.safety,'deco');stops.push({depth:d,time:o.safety,gas,rt,safety:true})}
   const tt=travel(d,nd);
   const go=legs(d,nd,tt,gas); // en deux parties si le transit n'est repris qu'après le dernier palier
   T=move(T,d,nd,tt,gas);segMove(gas,d,nd,tt,'deco');
