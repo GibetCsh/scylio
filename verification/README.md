@@ -57,6 +57,12 @@ Même comparaison sur 150 plongées tirées au hasard (15 à 65 m, air, nitrox, 
 identiques. Sur environ 4 000 autres plans au hasard (simples, multi-niveaux, successives, eau douce, altitude), le GF de sortie ne
 dépasse jamais le GF haut. Fichiers non conservés (`dt_gf_sortie.py cas.json`, `cmp_gf_sortie.js cas.json reference.json`).
 
+Palier de sécurité (option `safety`) : 1 500 plongées tirées au hasard (simples et multi-niveaux, 0 à 2 gaz de déco, transit,
+dernier palier à 3 ou 6 m), chacune avec 3 puis 5 min. Les paliers obligatoires ne changent pas, le palier de sécurité vient
+après eux, à la même profondeur et sur le même gaz que le dernier, DTR et durée augmentent d'autant.
+
+    node securite.js 1500    # 0 écart, le GF de sortie ne monte jamais
+
 Plans de secours (« Et si… ») : sur 220 plongées tirées au hasard le 02/01/2027 (simples et multi-niveaux, 0 à 2 gaz de déco, eau
 salée et douce), chaque colonne du tableau est comparée au planificateur réglé à la main sur la même variante (3 m de plus, 5 min de
 plus, gaz de déco retiré) : paliers, DTR, durée et pressions restantes identiques dans les 808 comparaisons.
