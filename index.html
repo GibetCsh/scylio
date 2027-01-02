@@ -278,6 +278,8 @@ details[open].card summary::after{transform:translateY(4px) rotate(225deg)}
 /* résultat du plan : reste en bas de l'écran pendant qu'on règle la plongée, puis reprend sa place au-dessus du profil */
 .dock{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:5;margin:16px 0 0;padding:13px 16px 12px;border-radius:var(--r);background:var(--solid);box-shadow:0 10px 28px rgba(0,0,0,.38)}
 .dock.msgs{margin-top:16px}
+.dock .k4{grid-template-columns:repeat(4,auto);gap:0 8px;justify-content:space-between}
+.dock .k4 b{font-size:34px}
 .dock .al{display:inline-flex;align-items:center;min-height:32px;margin:4px 0 -4px;padding:0;border:0;background:none;color:var(--warn);font:600 16px Barlow,sans-serif;text-align:left}
 .dock .al.e{color:var(--bad)}
 .dock .al::after{content:"";width:7px;height:7px;margin:-3px 0 0 8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
@@ -304,6 +306,18 @@ td.sw-row{color:var(--soft);font-size:16px;padding-top:12px;padding-bottom:6px}
 .ok b{display:block;font:700 29px/1.1 var(--cond);color:var(--ink);margin-bottom:6px}
 /* « Et si… » : une colonne par variante ; les unités n'apparaissent que si la place le permet */
 #p-wi{margin-top:28px}#p-wi[open] .sum+.sum{display:none}.sum.bad{color:var(--bad)}.sum.warn{color:var(--warn)}
+.gfo{display:flex;align-items:center;gap:16px}
+.gfo b{flex:none;font:700 58px/1 var(--cond);white-space:nowrap}.gfo i{margin-left:3px;font-style:normal;font-size:26px;color:var(--soft)}
+.gfo p{margin:0;color:var(--soft);text-wrap:pretty}
+.gfb{position:relative;height:12px;margin:18px 0 50px;border-radius:6px;background:var(--fill2)}
+.gfb i{position:absolute;top:0;left:0;height:12px;border-radius:6px;background:var(--ink)}
+.gfb u{position:absolute;top:-5px;left:var(--hi);width:3px;height:22px;margin-left:-1.5px;border-radius:2px;background:var(--warn);box-shadow:0 0 0 2px var(--deep)}
+.gfb span{position:absolute;top:20px;left:clamp(40px,var(--hi),100% - 40px);transform:translateX(-50%);font-size:15px;line-height:1.3;color:var(--warn);white-space:nowrap}
+.gft{table-layout:fixed;margin-top:0}.gft caption{padding-bottom:2px;text-align:left;font-weight:600;font-size:17px}
+.gft th,.gft td{padding-left:2px;padding-right:2px;text-align:center}
+.gft tr>:first-child{width:19%;padding-left:0;text-align:left}.gft thead td{border-bottom:1px solid var(--line)}
+.gft tbody th{border:0;font-weight:600;font-size:16px;color:var(--soft)}.gft b{font:700 27px/1.1 var(--cond)}
+.gft .on{background:rgba(150,220,235,.08)}.gfx{color:var(--bad)}
 .wi{container-type:inline-size}
 .wi table{table-layout:fixed;margin-top:14px}
 .wi th,.wi td,.wi tbody tr:first-child td{padding:7px 2px;text-align:center;overflow-wrap:anywhere}
@@ -527,8 +541,8 @@ main .cols>div:first-child>h2:first-child,main .cols>div>h2:first-child,main .co
 /* planificateur : les réglages restent à l'écran à gauche pendant qu'on lit le plan */
 .p-set{position:sticky;top:calc(var(--bh) + 14px);max-height:calc(100vh - var(--bh) - 28px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(150,220,235,.3) transparent;border-radius:var(--r)}
 .dock{position:static;margin:0;padding:0;background:none;box-shadow:none}
-.dock .kpis{max-width:620px}
-.dock .kpi b{font-size:66px;letter-spacing:-.5px}.dock .kpi b i{font-size:28px;letter-spacing:0}.dock .kpi small{font-size:17px}
+.dock .k4{max-width:860px}
+.dock .k4 b{font-size:clamp(50px,5.2vw,66px);letter-spacing:-.5px}.dock .kpi b i{font-size:28px;letter-spacing:0}.dock .kpi small{font-size:17px}
 .dock .al{margin-top:10px}
 .pl{margin-top:26px}
 .warnbox{max-width:900px;font-size:16px;margin-bottom:24px}
@@ -838,7 +852,7 @@ main .cols>div:first-child>h2:first-child,main .cols>div>h2:first-child,main .co
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION='2.7.1'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
+const VERSION='2.7.2'; // à incrémenter à chaque livraison (voir CHANGELOG.md)
 $('ver').textContent=VERSION;
 const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
 const frD=x=>fr(x,x%1?1:0); // profondeur ou durée : une décimale seulement si besoin
@@ -1205,6 +1219,16 @@ function satur(segs,surf,bpm,T){
  }
  return X;
 }
+// GF à l'arrivée en surface : pour le compartiment le plus chargé, part (en %) de l'écart entre la pression de surface et sa
+// limite de Bühlmann (M-value). i : numéro du compartiment, de 0 à 15. 0 si aucun compartiment n'est au-dessus de la surface
+function gfSurf(T,surf){
+ const M=ZHL16C;let gf=0,k=0,m=-Infinity;
+ for(let i=0;i<16;i++){
+  const pn=T[0][i],ph=T[1][i],p=pn+ph,a=(M.n2a[i]*pn+M.hea[i]*ph)/p,b=(M.n2b[i]*pn+M.heb[i]*ph)/p,g=(p-surf)/(a+surf/b-surf);
+  if(g>m){m=g;k=i;gf=Math.max(0,g*100)}
+ }
+ return {gf,i:k};
+}
 
 /* ---------- planificateur ---------- */
 const PKEY='plongee-deco-v3'; // v3 : nouveaux réglages par défaut (air, sans gaz de déco, blocs à 200 bar, facteur MG 1,5)
@@ -1468,18 +1492,19 @@ function plan(ev,cut){
  const kp=(l,x)=>`<div class="kpi"><small>${l}</small><b>${x}</b></div>`;
  const PL='<div class="pl ch" id="pl"></div>';
  const head=v.crit.splice(0),headH=head.length?`<ul class="msgs" style="margin-top:18px">${head.map(w=>`<li class="e">${w}</li>`).join('')}</ul>`:'';
+ const go=gfOut(r.segs,v),gfK=kp('GF sortie',`${Math.round(go.gf)}<i>%</i>`);
  let h='',kpi='',A='',G='';
  const trTxt=v.tr?`Descente sur ${gasTag(v.tr.gas)} puis ${gasTag(bottom)} à ${v.tr.sw} m`:'';
  infos.push(`${v.eau==='douce'?'Calculs en eau douce. ':''}PPO2 fond ${fr(pb,2)} bar, END ${Math.round(end)} m, densité ${fr(dens,1)} g/L.`);
  if(r.ndl){
   // limite sans palier : plus long temps fond sans palier obligatoire
   const ndl=ndlOf(opts,v);
-  kpi=kp('Paliers','Aucun')+kp('Remontée',fmtT(r.tts))+kp('Durée totale',fmtT(r.runtime));
+  kpi=kp('Paliers','Aucun')+kp('Remontée',fmtT(r.tts))+kp('Durée',fmtT(r.runtime))+gfK;
   h+=`<div class="ok"><b>Pas de palier obligatoire</b>${v.multi?`Limite sans palier en prolongeant le dernier niveau (${frD(v.lastD)} m) : ${ndl>=300?'plus de 300':frD(ndl)} min à ce niveau (encore ${frD(ndl-v.lastT)} min).`:`Limite sans palier à ${fr(v.depth)} m : ${ndl>=300?'plus de 300':ndl} min de temps fond (encore ${Math.max(0,ndl-v.time)} min).`} ${r.stops.length?`Palier de sécurité de ${r.stops[0].time} min à 5 m (sortie du palier à ${Math.round(r.stops[0].rt)}'), compté dans la remontée et la durée totale.`:'Pas de palier de sécurité prévu (à activer dans les réglages).'}${v.tr?`<br>${trTxt}. ${gasTag(v.tr.gas)} repris à ${v.tr.sw} m à la remontée.`:''}</div>`;
   h=PL+suEffect(r,v,opts,ndl)+h;
  }else{
   const stopT=r.stops.reduce((a,s)=>a+s.time,0);
-  kpi=kp('1er palier',`${r.firstStop}<i>m</i>`)+kp('DTR',fmtT(r.tts))+kp('Durée totale',fmtT(r.runtime));
+  kpi=kp('1er palier',`${r.firstStop}<i>m</i>`)+kp('DTR',fmtT(r.tts))+kp('Durée',fmtT(r.runtime))+gfK;
   h+=PL+suEffect(r,v,opts);
   const pre=(r.switches||[]).filter(x=>x.depth>r.firstStop);
   let rows='',cur=pre.length?pre[pre.length-1].gas:bottom;
@@ -1494,13 +1519,37 @@ function plan(ev,cut){
   A=`<h2>Paliers obligatoires</h2><table><thead><tr><th>Palier</th><th>Durée</th><th>Runtime</th><th>Gaz</th></tr></thead><tbody>${v.tr?`<tr><td colspan="4" class="sw-row">${trTxt}</td></tr>`:''}${preRows}${rows}${postRows}</tbody></table>`;
   infos.push(`${r.stops.length} palier${r.stops.length>1?'s':''}, ${stopT} min de paliers. Runtime = heure de sortie du palier depuis l'immersion.`);
  }
- A+=toxKpis(r,v,warns);
+ A+=gfSec(r,v,bottom,side,opts,go)+toxKpis(r,v,warns);
  G=gasTable(r,v,bottom,deco,side,warns,opts);
  const nA=v.crit.length+warns.length;
- h=`<div class="dock"><div class="kpis">${kpi}</div>${nA?`<button type="button" class="al${v.crit.length?' e':''}" data-al>${nA} point${nA>1?'s':''} à vérifier</button>`:''}</div>${headH}${h}<div class="p-2"><div class="sec">${A}</div><div class="sec">${G}</div></div>${whatIf(r,v,bottom,deco,side,opts)}`;
+ h=`<div class="dock"><div class="kpis k4">${kpi}</div>${nA?`<button type="button" class="al${v.crit.length?' e':''}" data-al>${nA} point${nA>1?'s':''} à vérifier</button>`:''}</div>${headH}${h}<div class="p-2"><div class="sec">${A}</div><div class="sec">${G}</div></div>${whatIf(r,v,bottom,deco,side,opts)}`;
  h+=`<ul class="msgs" id="p-msgs">${v.crit.map(w=>`<li class="e">${w}</li>`).join('')}${warns.map(w=>`<li class="w">${w}</li>`).join('')}${infos.map(w=>`<li>${w}</li>`).join('')}</ul>`;
  h+=`<button type="button" class="btn nxt" data-next>${ps.su.next?'Revenir à la plongée suivante':'Planifier la plongée suivante'}</button>`;
  out.innerHTML=h;plDraw();
+}
+// GF de sortie d'un profil : tissus à l'arrivée en surface, plongée précédente comprise
+const gfOut=(segs,v)=>gfSurf(satur(segs,v.surf,v.bpm,v.su?v.su.T:undefined),v.surf);
+/* Encart « GF de sortie » : le chiffre face au GF haut, puis le même plan avec un dernier palier plus long
+   (ou un palier de sécurité de 0, 3 ou 5 min si la plongée n'a pas de palier obligatoire). */
+function gfSec(r,v,bottom,side,opts,go){
+ const R=Math.round,l=r.stops[r.stops.length-1],hi=v.gfh;
+ let C=[],t='';
+ if(r.ndl){
+  if(v.lastD>5){t='Avec un palier de sécurité à 5 m';C=[0,3,5].map(m=>{const x=m===v.safe?r:planDive({...opts,safety:m});return {n:m?m+' min':'Sans',on:m===v.safe,segs:x.segs,rt:x.runtime}})}
+ }else{
+  // segments jusqu'à la fin du dernier palier : les minutes en plus s'ajoutent là, la fin de la remontée ne change pas
+  let k=0,a=0;while(k<r.segs.length&&a<l.rt-1e-6)a+=r.segs[k++].t;
+  t=`En restant plus longtemps à ${l.depth} m`;
+  C=[0,3,5,10].map(m=>({n:m?`+${m} min`:'Plan',on:!m,segs:[...r.segs.slice(0,k),{g:l.gas,d0:l.depth,d1:l.depth,t:m,ph:'deco'},...r.segs.slice(k)],rt:r.runtime+m}));
+ }
+ // un bloc qui suffit au plan peut être trop petit pour rester plus longtemps
+ const left=segs=>{const u=gasUse({segs},v,bottom).use;return [bottom,...side].map(g=>({g,b:barLeft(g,u.get(g))})).filter(x=>x.b<0)};
+ const ko=left(r.segs).length,no=[];
+ for(const c of C){c.gf=gfOut(c.segs,v).gf;const x=ko||c.on?[]:left(c.segs);if(x.length){c.no=true;no.push(`${c.n} : il manque ${x.map(y=>`${-y.b} bar au bloc ${y.g===bottom?'fond':gasName(y.g)}`).join(' et ')}.`)}}
+ const tr=(h,f)=>`<tr><th scope="row">${h}</th>${C.map(c=>`<td class="${c.on?'on':''}">${f(c)}</td>`).join('')}</tr>`;
+ return `<h2>GF de sortie</h2><div class="gfo"><b>${R(go.gf)}<i>%</i></b><p>À l'arrivée en surface. Ton GF haut autorise ${fr(hi)}\u00a0%.</p></div>
+<div class="gfb" role="img" aria-label="GF de sortie ${R(go.gf)} %, GF haut ${fr(hi)} %" style="--hi:${hi}%"><i style="width:${Math.min(100,go.gf).toFixed(1)}%"></i><u></u><span>GF haut ${fr(hi)}</span></div>
+${C.length?`<table class="gft"><caption>${t}</caption><thead><tr><td></td>${C.map(c=>`<th scope="col" class="${c.on?'on':''}">${c.n}</th>`).join('')}</tr></thead><tbody>${tr('GF',c=>`<b class="${c.no?'bad':''}">${R(c.gf)}</b>`)}${tr('Durée',c=>R(c.rt)+"'")}</tbody></table>${no.length?`<p class="hint gfx">${no.join('<br>')}</p>`:''}`:''}${R(go.gf)?`<p class="hint">Compartiment directeur : n° ${go.i+1} (${fr(ZHL16C.n2t[go.i])} min pour l'azote).</p>`:''}`;
 }
 // limite sans palier : plus long temps fond, ou plus longue durée du dernier niveau
 function ndlOf(o,v){
@@ -1938,6 +1987,7 @@ function renderHyp(v){
   `Gaz : consommation = SAC × pression absolue moyenne × durée, gaz parfait. La descente est donc comptée à sa pression moyenne, pas à celle du fond. Pression restante arrondie au bar inférieur. SAC fond × effort fond pendant la descente et le fond, SAC déco × effort déco pendant la remontée et les paliers (× ${fr(v.wf||1,1)} et × ${fr(v.wfd||1,1)}).`,
   `Minimum gas : deux plongeurs au SAC fond × facteur minimum gas (× ${fr(v.mgf||2,1)}) respirent le gaz fond 1 min à la profondeur max, puis pendant la remontée sans paliers jusqu'au premier changement de gaz (ou jusqu'à la surface sans gaz de déco). Il ne dépend pas du temps fond. Arrondi aux 10 bar supérieurs, plancher de 40 bar. Détail du calcul ci-dessus.`,
   `Plans de secours (« Et si… ») : plan complet recalculé avec 3 m de plus ou 5 min de plus${v.multi?' au niveau le plus profond':' au fond'}, ou sans l'un des gaz de la remontée, perdu au fond : les paliers sont alors refaits avec les gaz qui restent, à la SAC déco × effort déco. Rouge si un bloc est vide avant la fin, orange si le fond est quitté sous le minimum gas de la variante. Deux problèmes en même temps (gaz perdu et panne d'air du binôme) ne sont pas calculés.`,
+  'GF de sortie : pour chacun des 16 compartiments, part de l\'écart entre la pression de surface et la limite de Bühlmann atteinte en arrivant en surface ; le plus élevé est affiché. Il est en général un peu sous le GF haut : les paliers sont arrondis à la minute supérieure et l\'organisme désature encore pendant la fin de la remontée. Le palier prolongé est respiré sur le même gaz, à la même SAC.',
   `Palier de sécurité : ${v.safe?`${v.safe} min à 5 m, seulement pour une plongée sans palier obligatoire, compté dans la durée totale et la consommation`:'aucun'}.`,
   `Paliers tous les 3 m, dernier palier à ${v.last===6?'6':'3'} m. Durées arrondies à la minute supérieure, minimum 1 min par palier, temps de remontée entre paliers non compris.`,
   `Changement de gaz au plus profond multiple de 3 m où la PPO2 ne dépasse pas ${fr(v.ppo2d||0,1)} bar, avec la MOD classique (1 bar + profondeur ${parM(v)}), sauf profondeur saisie. Le changement est instantané.`,

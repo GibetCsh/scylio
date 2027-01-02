@@ -152,4 +152,14 @@ function satur(segs,surf,bpm,T){
  }
  return X;
 }
-if(typeof module!=='undefined') module.exports={planDive,satur,ZHL16C};
+// GF à l'arrivée en surface : pour le compartiment le plus chargé, part (en %) de l'écart entre la pression de surface et sa
+// limite de Bühlmann (M-value). i : numéro du compartiment, de 0 à 15. 0 si aucun compartiment n'est au-dessus de la surface
+function gfSurf(T,surf){
+ const M=ZHL16C;let gf=0,k=0,m=-Infinity;
+ for(let i=0;i<16;i++){
+  const pn=T[0][i],ph=T[1][i],p=pn+ph,a=(M.n2a[i]*pn+M.hea[i]*ph)/p,b=(M.n2b[i]*pn+M.heb[i]*ph)/p,g=(p-surf)/(a+surf/b-surf);
+  if(g>m){m=g;k=i;gf=Math.max(0,g*100)}
+ }
+ return {gf,i:k};
+}
+if(typeof module!=='undefined') module.exports={planDive,satur,gfSurf,ZHL16C};

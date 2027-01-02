@@ -47,6 +47,16 @@ Même comparaison sur 300 suites de 2 ou 3 plongées tirées au hasard (24 à 62
 moteur donne exactement les mêmes plans qu'avant (3 000 plongées au hasard). Fichiers non conservés
 (`dt_successives.py cas.json`, `cmp_successives.js cas.json reference.json` pour refaire l'essai).
 
+GF de sortie (`gfSurf`) : avec les tissus de fin de plongée de DecoTengu, on cherche par dichotomie le plus petit GF pour lequel
+son propre plafond autorise la surface.
+
+    v/bin/python -O dt_gf_sortie.py > dt_gf_sortie.json
+    node cmp_gf_sortie.js    # 10 cas sur 10 identiques
+
+Même comparaison sur 150 plongées tirées au hasard (15 à 65 m, air, nitrox, trimix, 0 à 2 gaz de déco) le 02/01/2027 : 150
+identiques. Sur environ 4 000 autres plans au hasard (simples, multi-niveaux, successives, eau douce, altitude), le GF de sortie ne
+dépasse jamais le GF haut. Fichiers non conservés (`dt_gf_sortie.py cas.json`, `cmp_gf_sortie.js cas.json reference.json`).
+
 Plans de secours (« Et si… ») : sur 220 plongées tirées au hasard le 02/01/2027 (simples et multi-niveaux, 0 à 2 gaz de déco, eau
 salée et douce), chaque colonne du tableau est comparée au planificateur réglé à la main sur la même variante (3 m de plus, 5 min de
 plus, gaz de déco retiré) : paliers, DTR, durée et pressions restantes identiques dans les 808 comparaisons.
