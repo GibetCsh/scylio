@@ -73,8 +73,18 @@ dans Safari, puis Partager > « Sur l'écran d'accueil » (sur Android : Chrome,
     CC BY 4.0. Lieu, lieux récents et modèles choisis restent sur le téléphone (`scylio-sortie-v1`).
 - **Check lists** du matériel : plusieurs listes modifiables (groupes, éléments, duplication, réorganisation).
 
-Les réglages, listes et le carnet restent enregistrés sur le téléphone (localStorage) ; l'appli marche hors ligne une
-fois chargée (sauf synchro du carnet, fonds de carte et prévisions).
+Les réglages, listes et le carnet restent enregistrés sur le téléphone (localStorage).
+
+## Sans réseau
+
+- À la première ouverture avec du réseau, `sw.js` (service worker) garde l'appli sur l'appareil : elle s'ouvre ensuite en
+  mode avion ou au large. La note en bas de l'accueil dit « Scylio s'ouvre même sans réseau » quand tout est enregistré.
+  Sur iPhone, l'icône de l'écran d'accueil et Safari peuvent avoir des copies séparées : ouvrir une fois l'icône avec du réseau.
+- Marchent hors ligne : planificateur, Dalton, SAC, check lists, carnet déjà synchronisé (graphique plein écran compris).
+  Demandent internet : prévisions, fonds de carte, synchro du carnet.
+- Mises à jour : avec du réseau, la version en ligne passe toujours en premier et remplace la copie. La copie sert si le
+  réseau manque, si GitHub est en panne ou si la réponse met plus de 3 s. Rien à changer dans `sw.js` quand `index.html` change.
+- **Tout nouveau fichier chargé par `index.html` doit être ajouté à la liste `FICHIERS` de `sw.js`**, sinon il manquera hors ligne.
 
 **Sauvegarde** (en bas de l'accueil) : exporte dans un fichier JSON les check lists (cases cochées comprises), les
 réglages des outils, les lieux et l'e-mail du carnet, et les réimporte. Le mot de passe Subsurface, les plongées et une
@@ -93,7 +103,8 @@ réglages du téléphone, mais garde un carnet déjà relié.
 - E-mail et mot de passe Subsurface restent sur le téléphone ; rien n'est publié sur ce dépôt. Mise à jour automatique
   à l'ouverture si la dernière date de plus de 6 h, ou bouton « Mettre à jour ».
 - Liste, carte et stats utilisent un résumé de chaque plongée (localStorage). Le graphique plein écran relit les mesures
-  complètes de l'ordinateur dans la copie git locale (IndexedDB, via lightning-fs) ; Subsurface n'écrivant une valeur
+  complètes de l'ordinateur dans la copie git locale (IndexedDB, via lightning-fs ; deux bases utilisées à tour de rôle,
+  pour qu'une synchro interrompue n'efface pas la précédente) ; Subsurface n'écrivant une valeur
   que quand elle change, chaque mesure est reportée d'un échantillon à l'autre. PPO2 en circuit ouvert : gaz courant
   (bloc 1 puis changements de gaz) × pression absolue, ou consigne / capteur si l'ordinateur les enregistre.
   SAC instantanée : baisse de pression de chaque bloc équipé d'un capteur × son volume, sur une fenêtre de 2 min, divisée
@@ -119,6 +130,8 @@ réglages du téléphone, mais garde un carnet déjà relié.
 | `index.html` | toute l'appli (HTML, CSS, JS), constante `VERSION` |
 | `CHANGELOG.md` | historique des versions et règle de numérotation |
 | `manifest.webmanifest` | nom, icônes et affichage de l'appli installée (Android) ; chemins relatifs, indépendants du nom du dépôt |
+| `sw.js` | copie de l'appli sur l'appareil, pour l'ouvrir sans réseau |
+| `fonts/` | polices Barlow et Barlow Condensed (licence OFL) |
 | `icons/` | icônes iPhone et Android (`icon-maskable-512.png` : roussette réduite pour les masques ronds d'Android), favicon |
 | `lib/` | bibliothèques embarquées (isomorphic-git, Leaflet), licences et reconstruction dans `lib/README.md` |
 | `relais/` | relais Cloudflare du carnet et son guide de déploiement |
