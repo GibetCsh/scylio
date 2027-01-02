@@ -27,6 +27,10 @@ dans Safari, puis Partager > « Sur l'écran d'accueil » (sur Android : Chrome,
   librement ou raccourcis 70/80, 70/85, 80/80, 85/85), nitrox ou trimix, jusqu'à deux gaz
   de déco, plongée simple ou multi-niveaux, profil de la plongée (une couleur par gaz, valeurs au toucher), gestion du gaz (turn pressure, minimum gas, temps fond max), CNS et OTU. Aide à la planification seulement :
   ne remplace ni un ordinateur ni une formation.
+  - **Eau salée ou douce** (sous le temps fond, salée par défaut) : constante `EAU` d'`index.html`, 0,1 bar/m en mer (1 bar
+    pour 10 m, soit 1,02 kg/L comme la norme EN 13319) et 0,0980665 bar/m en eau douce (1 kg/L). Le choix s'applique à tous
+    les calculs du planificateur, MOD des gaz de déco comprise. L'ordinateur de plongée doit être réglé sur la même eau : réglé
+    en eau salée, ses mètres correspondent au calcul « Salée », même en lac. Dalton, SAC et carnet restent à 1 bar pour 10 m.
   - **Multi niveaux** (interrupteur au-dessus de la profondeur) : jusqu'à 8 niveaux (profondeur + durée). Durée du
     niveau 1 descente incluse ; pour les suivants, le trajet est calculé et ajouté. Paliers, gaz, CNS et OTU sont
     calculés sur tout le profil, au mélange fond jusqu'à la remontée finale. Un niveau au-dessus du plafond de déco (GF

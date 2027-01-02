@@ -1,10 +1,11 @@
-import json,sys,decotengu
+import json,sys,decotengu,decotengu.const
 from decotengu.model import ZH_L16C_GF
 class C(ZH_L16C_GF):
     N2_A=(1.1696,)+ZH_L16C_GF.N2_A[1:]; N2_HALF_LIFE=(5.0,)+ZH_L16C_GF.N2_HALF_LIFE[1:]
     HE_A=(1.6189,)+ZH_L16C_GF.HE_A[1:]; HE_HALF_LIFE=(1.88,)+ZH_L16C_GF.HE_HALF_LIFE[1:]
     N2_B=(0.5578,)+ZH_L16C_GF.N2_B[1:]; HE_B=(0.4770,)+ZH_L16C_GF.HE_B[1:]
-last6=len(sys.argv)>1
+last6='6' in sys.argv
+if 'douce' in sys.argv: decotengu.const.METER_TO_BAR=0.0980665 # eau douce, 1 kg/L
 out=[]
 for c in json.load(open('cases.json')):
     e=decotengu.create(); e.model=C(); e.model.gf_low=c['gf'][0]/100; e.model.gf_high=c['gf'][1]/100

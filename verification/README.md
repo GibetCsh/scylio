@@ -10,6 +10,11 @@ mêmes paramètres : surface 1,01325 bar, 0,09985 bar/m, descente 20 m/min, remo
     node cmp.js      # dernier palier 3 m : 10 cas sur 10 identiques
     node cmp.js 6    # dernier palier 6 m : 9 sur 10 (le 10e : un palier à 6 m au lieu de 3 m, plus prudent)
 
+Eau douce (0,0980665 bar/m au lieu de 0,09985, des deux côtés), dernier palier 3 m :
+
+    v/bin/python -O dt.py douce > dt3_douce.json
+    node cmp.js douce      # 10 cas sur 10 identiques
+
 Plongées multi-niveaux : les tissus de DecoTengu sont chargés niveau par niveau (`dt_multi.py`), puis son propre calcul de
 remontée donne les paliers. Un niveau situé au-dessus de son premier palier doit être refusé par Scylio.
 
